@@ -1,0 +1,91 @@
+:root {
+  /* Surfaces */
+  --paper: #f4f0e8;
+  --paper-2: #eae4d8;
+  --ink: #0e0d14;
+  --ink-2: #1a1824;
+
+  /* Text */
+  --text-on-paper: #14121c;
+  --muted-on-paper: #5e5a6b;
+  --text-on-ink: #f4eee4;
+  --muted-on-ink: #a7a2b6;
+
+  /* Lines */
+  --line-on-paper: rgba(20, 18, 28, 0.14);
+  --line-on-ink: rgba(244, 238, 228, 0.16);
+
+  /* Accents (vermilion is the only layout accent; sun & mint live inside demos and sphere) */
+  --vermilion: #ff4b2b;
+  --vermilion-btn: #d63216;
+  --sun: #ffc53d;
+  --mint: #2fe0a0;
+
+  /* Active surface defaults (overridden per section via [data-surface]) */
+  --surface: var(--ink);
+  --surface-2: var(--ink-2);
+  --text: var(--text-on-ink);
+  --muted: var(--muted-on-ink);
+  --line: var(--line-on-ink);
+
+  /* Typography */
+  --font-sans:
+    'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
+  --font-mono:
+    'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+
+  /* Fluid type scale */
+  --fs-hero: clamp(2.35rem, 7.2vw, 7rem);
+  --fs-h2: clamp(1.95rem, 5vw, 4.5rem);
+  --fs-h3: clamp(1.3rem, 2.2vw, 2rem);
+  --fs-body: clamp(1rem, 1.1vw, 1.125rem);
+  --fs-small: 0.875rem;
+  --fs-label: 0.75rem;
+
+  /* 8-pt spacing scale */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+
+  /* Grid & layout */
+  --container-max: 1320px;
+  --side-pad: clamp(20px, 5vw, 64px);
+  --gutter: 24px;
+  --section-py: clamp(96px, 14vw, 180px);
+  --nav-h: 72px;
+
+  /* Radii */
+  --radius-pill: 9999px;
+  --radius-frame: 14px;
+
+  /* Easing & timings (referenced in later motion phases) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 0.25s;
+  --dur-reveal: 1s;
+  --dur-wipe: 0.8s;
+}
+
+[data-surface='ink'] {
+  --surface: var(--ink);
+  --surface-2: var(--ink-2);
+  --text: var(--text-on-ink);
+  --muted: var(--muted-on-ink);
+  --line: var(--line-on-ink);
+}
+
+[data-surface='paper'] {
+  --surface: var(--paper);
+  --surface-2: var(--paper-2);
+  --text: var(--text-on-paper);
+  --muted: var(--muted-on-paper);
+  --line: var(--line-on-paper);
+}
