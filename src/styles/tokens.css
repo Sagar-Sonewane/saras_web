@@ -18,15 +18,41 @@
   /* Accents (vermilion is the only layout accent; sun & mint live inside demos and sphere) */
   --vermilion: #ff4b2b;
   --vermilion-btn: #d63216;
+  --vermilion-btn-hover: #bc2910;
+  --vermilion-on-paper: #c92d12;
+  --vermilion-tint: rgba(255, 75, 43, 0.14);
+  --shadow-dropdown: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --on-accent: #ffffff;
   --sun: #ffc53d;
   --mint: #2fe0a0;
 
-  /* Active surface defaults (overridden per section via [data-surface]) */
-  --surface: var(--ink);
-  --surface-2: var(--ink-2);
-  --text: var(--text-on-ink);
+  /* Demo diff & status tokens */
+  --diff-del-bg: rgba(255, 75, 43, 0.14);
+  --diff-del-fg: #ffb8ac;
+  --diff-add-bg: rgba(47, 224, 160, 0.12);
+  --diff-add-fg: #b8f7de;
+  --code-note-bg: rgba(244, 238, 228, 0.04);
+  --cert-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.03),
+    rgba(255, 75, 43, 0.06)
+  );
+  --work-grad-1: radial-gradient(circle at 28% 45%, #ff4b2b 0%, #eae4d8 68%);
+  --work-grad-2: linear-gradient(125deg, #eae4d8 0%, #ffc53d 55%, #ff4b2b 100%);
+  --work-grad-3: radial-gradient(
+    circle at 72% 40%,
+    #ffc53d 0%,
+    #ff4b2b 42%,
+    #1a1824 95%
+  );
+
+  /* Active theme defaults (overridden per [data-theme]) */
+  --bg: var(--ink);
+  --fg: var(--text-on-ink);
   --muted: var(--muted-on-ink);
   --line: var(--line-on-ink);
+  --card: var(--ink-2);
+  --label-accent: var(--vermilion);
 
   /* Typography */
   --font-sans:
@@ -38,7 +64,7 @@
     Menlo, monospace;
 
   /* Fluid type scale */
-  --fs-hero: clamp(2.35rem, 7.2vw, 7rem);
+  --fs-hero: clamp(2.4rem, 4.8vw, 5rem);
   --fs-h2: clamp(1.95rem, 5vw, 4.5rem);
   --fs-h3: clamp(1.3rem, 2.2vw, 2rem);
   --fs-body: clamp(1rem, 1.1vw, 1.125rem);
@@ -66,7 +92,7 @@
   --radius-pill: 9999px;
   --radius-frame: 14px;
 
-  /* Easing & timings (referenced in later motion phases) */
+  /* Easing & timings */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 0.25s;
@@ -74,18 +100,20 @@
   --dur-wipe: 0.8s;
 }
 
-[data-surface='ink'] {
-  --surface: var(--ink);
-  --surface-2: var(--ink-2);
-  --text: var(--text-on-ink);
+[data-theme='ink'] {
+  --bg: var(--ink);
+  --fg: var(--text-on-ink);
   --muted: var(--muted-on-ink);
   --line: var(--line-on-ink);
+  --card: var(--ink-2);
+  --label-accent: var(--vermilion);
 }
 
-[data-surface='paper'] {
-  --surface: var(--paper);
-  --surface-2: var(--paper-2);
-  --text: var(--text-on-paper);
+[data-theme='paper'] {
+  --bg: var(--paper);
+  --fg: var(--text-on-paper);
   --muted: var(--muted-on-paper);
   --line: var(--line-on-paper);
+  --card: var(--paper-2);
+  --label-accent: var(--vermilion-on-paper);
 }

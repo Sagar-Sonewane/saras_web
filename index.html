@@ -184,42 +184,50 @@
       </div>
     </div>
 
-    <div class="hero-canvas" data-mount="hero-sphere" aria-hidden="true"></div>
-
     <main id="main-content">
       <!-- 0 · Hero -->
-      <section id="hero" class="section section--hero" data-surface="ink">
-        <div class="container hero-stage">
-          <div class="hero-content">
-            <p class="section-label hero-eyebrow" data-copy="hero.eyebrow">
-              SARAS Technologies · Nagpur, India
-            </p>
-            <h1 class="hero-headline" data-mount="hero-headline">
-              We build software that <em>works</em>, and developers who can.
-            </h1>
-            <p class="hero-sub muted" data-copy="hero.sub">
-              A small studio for web, mobile and AI, with a mentorship academy
-              built in.
-            </p>
+      <section id="hero" class="section section--hero" data-theme="ink">
+        <div
+          class="hero-canvas"
+          data-mount="hero-sphere"
+          aria-hidden="true"
+        ></div>
 
-            <div class="hero-actions">
-              <a
-                class="btn btn--primary"
-                href="#contact"
-                data-magnetic
-                data-mount="hero-primary-cta"
-              >
-                Start a project
-                <span class="btn__arrow" aria-hidden="true">→</span>
-              </a>
-              <a
-                class="btn btn--ghost"
-                href="#academy"
-                data-magnetic
-                data-mount="hero-secondary-cta"
-              >
-                Join the Academy
-              </a>
+        <div class="container hero-stage">
+          <div class="editorial-grid hero-grid">
+            <div class="hero-content col-1-7">
+              <p class="section-label hero-eyebrow" data-copy="hero.eyebrow">
+                SARAS Technologies · Nagpur, India
+              </p>
+              <h1 class="hero-headline" data-mount="hero-headline">
+                <span class="hero-line">We build software</span>
+                <span class="hero-line">that <em>works</em>, and</span>
+                <span class="hero-line">developers who can.</span>
+              </h1>
+              <p class="hero-sub muted" data-copy="hero.sub">
+                A small studio for web, mobile and AI, with a mentorship academy
+                built in.
+              </p>
+
+              <div class="hero-actions">
+                <a
+                  class="btn btn--primary"
+                  href="#contact"
+                  data-magnetic
+                  data-mount="hero-primary-cta"
+                >
+                  Start a project
+                  <span class="btn__arrow" aria-hidden="true">→</span>
+                </a>
+                <a
+                  class="btn btn--ghost"
+                  href="#academy"
+                  data-magnetic
+                  data-mount="hero-secondary-cta"
+                >
+                  Join the Academy
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -231,20 +239,63 @@
             </p>
           </div>
           <div class="hero-bottom">
-            <div class="hero-marquee">
-              <div class="hero-marquee__viewport" data-mount="hero-marquee">
-                <ul class="hero-marquee__track">
-                  <li>Web</li>
-                  <li class="hero-marquee__sep" aria-hidden="true">✦</li>
-                  <li>Mobile</li>
-                  <li class="hero-marquee__sep" aria-hidden="true">✦</li>
-                  <li>AI &amp; Automation</li>
-                  <li class="hero-marquee__sep" aria-hidden="true">✦</li>
-                  <li>UI/UX</li>
-                  <li class="hero-marquee__sep" aria-hidden="true">✦</li>
-                  <li>Cloud</li>
-                  <li class="hero-marquee__sep" aria-hidden="true">✦</li>
-                  <li>Custom Software</li>
+            <div class="marquee" data-mount="hero-marquee">
+              <div class="marquee__track" data-mount="hero-marquee-track">
+                <ul class="marquee__group" data-mount="hero-marquee-group">
+                  <li class="marquee__item">
+                    <span>Web</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Mobile</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>AI &amp; Automation</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>UI/UX</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Cloud</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Custom Software</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                </ul>
+                <ul
+                  class="marquee__group marquee__group--clone"
+                  aria-hidden="true"
+                  data-mount="hero-marquee-clone"
+                >
+                  <li class="marquee__item">
+                    <span>Web</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Mobile</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>AI &amp; Automation</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>UI/UX</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Cloud</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
+                  <li class="marquee__item">
+                    <span>Custom Software</span
+                    ><span class="marquee__sep" aria-hidden="true">✦</span>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -253,7 +304,7 @@
       </section>
 
       <!-- 1 · Services -->
-      <section id="services" class="section" data-surface="paper">
+      <section id="services" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
@@ -266,65 +317,75 @@
             </div>
           </div>
 
-          <ul class="row-list services-list" data-mount="services-list">
-            <li class="row-item service-row" data-service="web">
-              <div class="service-row__main">
-                <h3 class="service-row__title">Web</h3>
-                <p class="muted service-row__desc">
-                  Websites and web apps that load fast and turn visitors into
-                  customers.
-                </p>
-                <ul class="tag-list service-row__tags">
-                  <li class="tag">Business sites</li>
-                  <li class="tag">E-commerce</li>
-                  <li class="tag">Full-stack</li>
-                </ul>
-              </div>
-            </li>
-            <li class="row-item service-row" data-service="mobile">
-              <div class="service-row__main">
-                <h3 class="service-row__title">Mobile</h3>
-                <p class="muted service-row__desc">
-                  Android, iOS and cross-platform apps shaped around how people
-                  really use their phones.
-                </p>
-                <ul class="tag-list service-row__tags">
-                  <li class="tag">Android</li>
-                  <li class="tag">iOS</li>
-                  <li class="tag">Flutter</li>
-                </ul>
-              </div>
-            </li>
-            <li class="row-item service-row" data-service="ai">
-              <div class="service-row__main">
-                <h3 class="service-row__title">AI &amp; automation</h3>
-                <p class="muted service-row__desc">
-                  Assistants and workflows that take repetitive work off your
-                  plate.
-                </p>
-                <ul class="tag-list service-row__tags">
-                  <li class="tag">Chatbots</li>
-                  <li class="tag">GenAI</li>
-                  <li class="tag">Workflows</li>
-                </ul>
-              </div>
-            </li>
-          </ul>
+          <div class="editorial-grid services-layout">
+            <div class="col-1-7">
+              <ul class="row-list services-list" data-mount="services-list">
+                <li class="row-item service-row" data-service="web">
+                  <div class="service-row__main">
+                    <h3 class="service-row__title">Web</h3>
+                    <p class="muted service-row__desc">
+                      Websites and web apps that load fast and turn visitors
+                      into customers.
+                    </p>
+                    <ul class="tag-list service-row__tags">
+                      <li class="tag">Business sites</li>
+                      <li class="tag">E-commerce</li>
+                      <li class="tag">Full-stack</li>
+                    </ul>
+                  </div>
+                </li>
+                <li class="row-item service-row" data-service="mobile">
+                  <div class="service-row__main">
+                    <h3 class="service-row__title">Mobile</h3>
+                    <p class="muted service-row__desc">
+                      Android, iOS and cross-platform apps shaped around how
+                      people really use their phones.
+                    </p>
+                    <ul class="tag-list service-row__tags">
+                      <li class="tag">Android</li>
+                      <li class="tag">iOS</li>
+                      <li class="tag">Flutter</li>
+                    </ul>
+                  </div>
+                </li>
+                <li class="row-item service-row" data-service="ai">
+                  <div class="service-row__main">
+                    <h3 class="service-row__title">AI &amp; automation</h3>
+                    <p class="muted service-row__desc">
+                      Assistants and workflows that take repetitive work off
+                      your plate.
+                    </p>
+                    <ul class="tag-list service-row__tags">
+                      <li class="tag">Chatbots</li>
+                      <li class="tag">GenAI</li>
+                      <li class="tag">Workflows</li>
+                    </ul>
+                  </div>
+                </li>
+              </ul>
 
-          <p class="services-also">
-            <strong data-copy="services.alsoAvailableLabel"
-              >Also available</strong
-            >:
-            <span class="muted" data-copy="services.alsoAvailable">
-              UI/UX design, cloud deployment, backend and API work, custom
-              business software, ongoing maintenance.
-            </span>
-          </p>
+              <p class="services-also">
+                <strong data-copy="services.alsoAvailableLabel"
+                  >Also available</strong
+                >:
+                <span class="muted" data-copy="services.alsoAvailable">
+                  UI/UX design, cloud deployment, backend and API work, custom
+                  business software, ongoing maintenance.
+                </span>
+              </p>
+            </div>
+
+            <aside
+              class="col-8-12 services-preview"
+              aria-live="polite"
+              data-mount="services-preview"
+            ></aside>
+          </div>
         </div>
       </section>
 
       <!-- 2 · Process -->
-      <section id="process" class="section" data-surface="paper">
+      <section id="process" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
@@ -442,7 +503,7 @@
       </section>
 
       <!-- 3 · Academy -->
-      <section id="academy" class="section" data-surface="ink">
+      <section id="academy" class="section" data-theme="ink">
         <div class="container">
           <div class="editorial-grid academy-top">
             <div class="col-1-5">
@@ -619,23 +680,22 @@
                 Note: certificates are internship-completion certificates, not
                 government-accredited qualifications.
               </p>
-            </div>
-
-            <div class="col-7-12 academy-cta-col">
-              <a
-                class="btn btn--primary"
-                href="#contact"
-                data-magnetic
-                data-mount="academy-cta"
-                >Express interest →</a
-              >
+              <div class="academy-cta-wrap">
+                <a
+                  class="btn btn--primary"
+                  href="#contact"
+                  data-magnetic
+                  data-mount="academy-cta"
+                  >Express interest →</a
+                >
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- 4 · Work -->
-      <section id="work" class="section" data-surface="paper">
+      <section id="work" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
@@ -691,7 +751,7 @@
       </section>
 
       <!-- 5 · Team -->
-      <section id="team" class="section" data-surface="paper">
+      <section id="team" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
@@ -709,7 +769,10 @@
           <ul class="row-list team-list" data-mount="team-list">
             <li class="row-item team-row">
               <span class="team-row__disc" aria-hidden="true">P1</span>
-              <h3 class="team-row__name">Founder name (Placeholder)</h3>
+              <div class="team-row__heading">
+                <h3 class="team-row__name">Founder name</h3>
+                <span class="tag team-row__badge">Placeholder</span>
+              </div>
               <p class="tag team-row__role">Role (Placeholder)</p>
               <p class="muted team-row__note">
                 One line about what they build or mentor (Placeholder).
@@ -717,7 +780,10 @@
             </li>
             <li class="row-item team-row">
               <span class="team-row__disc" aria-hidden="true">P2</span>
-              <h3 class="team-row__name">Founder name (Placeholder)</h3>
+              <div class="team-row__heading">
+                <h3 class="team-row__name">Founder name</h3>
+                <span class="tag team-row__badge">Placeholder</span>
+              </div>
               <p class="tag team-row__role">Role (Placeholder)</p>
               <p class="muted team-row__note">
                 One line about what they build or mentor (Placeholder).
@@ -725,7 +791,10 @@
             </li>
             <li class="row-item team-row">
               <span class="team-row__disc" aria-hidden="true">P3</span>
-              <h3 class="team-row__name">Founder name (Placeholder)</h3>
+              <div class="team-row__heading">
+                <h3 class="team-row__name">Founder name</h3>
+                <span class="tag team-row__badge">Placeholder</span>
+              </div>
               <p class="tag team-row__role">Role (Placeholder)</p>
               <p class="muted team-row__note">
                 One line about what they build or mentor (Placeholder).
@@ -736,7 +805,7 @@
       </section>
 
       <!-- 6 · Contact -->
-      <section id="contact" class="section" data-surface="ink">
+      <section id="contact" class="section" data-theme="ink">
         <div class="container">
           <div class="editorial-grid contact-grid">
             <div class="col-1-5">
@@ -751,13 +820,16 @@
                 way, we’ll reply.
               </p>
 
-              <div class="contact-email-row">
+              <div
+                class="contact-email-row"
+                data-mount="contact-email-row"
+                hidden
+              >
                 <a
                   class="contact-email-link"
-                  href="mailto:hello@example.com"
+                  href=""
                   data-mount="contact-email-link"
-                  >hello@example.com</a
-                >
+                ></a>
                 <button
                   type="button"
                   class="btn btn--ghost btn--sm"
@@ -818,9 +890,10 @@
                   ></p>
                 </div>
 
-                <div class="field">
+                <div class="field field--select">
                   <label
                     class="field__label"
+                    id="contact-intent-label"
                     for="contact-intent"
                     data-copy="contact.form.intentLabel"
                     >I’m here for</label
@@ -899,7 +972,7 @@
       </section>
     </main>
 
-    <footer class="site-footer" data-surface="ink">
+    <footer class="site-footer" data-theme="ink">
       <div class="container site-footer__inner">
         <div>
           <p class="site-footer__tagline" data-copy="footer.tagline">

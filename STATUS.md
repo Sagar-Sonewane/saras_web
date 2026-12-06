@@ -1,6 +1,6 @@
 # STATUS.md — Living tracker
 
-**Last updated:** 2026-12-06 · **Phase:** 4 — Polish and QA complete (live Chrome/Lighthouse pending)
+**Last updated:** 2026-12-06 · **Phase:** 4 — Optimization pass, Contact dropdown & seamless marquee complete (live Lighthouse pending)
 
 ## Phases
 
@@ -59,6 +59,8 @@
 | 2026-12-05 | Fonts: Geist, Instrument Serif (italic accent), Geist Mono | Owner can swap via CSS tokens |
 | 2026-12-06 | `strict: true` in `tsconfig.json` + Prettier `singleQuote: true` | Enforces `AGENTS.md` code style |
 | 2026-12-06 | WebGL chunk dynamically imported (`import('./webgl/scene')`) and `lil-gui` guarded by `import.meta.env.DEV` | Keeps initial JS bundle small (~63 KB gz) and strips dev tuning UI from production |
+| 2026-12-06 | Section-owned `[data-theme="ink|paper"]` + opaque nav (`theme.ts`), no Contact sphere, sticky Services preview + mobile stack | Fixes light↔dark legibility, italic clipping, hero hierarchy, demo collisions, and mobile performance |
+| 2026-12-06 | Accessible custom listbox dropdown (`dropdown.ts`) with native `<select>` truth & dark touch/no-JS fallback; dynamic width-filled infinite marquee (`marquee.ts`) | Prevents unstyled native popup clash on desktop while keeping touch UX intact; eliminates right-edge gaps and seams at 390/1366/1920/2560 px (~60 px/s) |
 
 ## Open questions (owner)
 - [ ] Final fonts: keep Geist/Instrument Serif or match the reference's fonts (owner can check via browser DevTools → Computed)?

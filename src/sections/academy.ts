@@ -15,6 +15,49 @@ export interface AcademyContext {
 
 let cleanupFn: (() => void) | null = null;
 
+function fadeStaggeredList(
+  container: HTMLElement,
+  itemSelector: string,
+  stagger: number,
+  triggers: ScrollTrigger[],
+  tweens: gsap.core.Tween[],
+): void {
+  const items = qsa<HTMLElement>(itemSelector, container);
+  if (items.length === 0) return;
+
+  if (container.getBoundingClientRect().top <= window.innerHeight * 0.94) {
+    return;
+  }
+
+  gsap.set(items, { opacity: 0, y: 10 });
+
+  let played = false;
+  const play = (): void => {
+    if (played) return;
+    played = true;
+    tweens.push(
+      gsap.to(items, {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        stagger,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+      }),
+    );
+  };
+
+  triggers.push(
+    ScrollTrigger.create({
+      trigger: container,
+      start: 'top 94%',
+      once: true,
+      onEnter: play,
+      onEnterBack: play,
+    }),
+  );
+}
+
 export function init(ctx: AcademyContext): void {
   destroy();
 
@@ -35,6 +78,7 @@ export function init(ctx: AcademyContext): void {
   const certHandle = certEl ? initCertificateCard(certEl, ctx.device) : null;
 
   const triggers: ScrollTrigger[] = [];
+  const tweens: gsap.core.Tween[] = [];
 
   if (!ctx.device.reducedMotion) {
     const domainsList = qs<HTMLElement>(
@@ -42,23 +86,7 @@ export function init(ctx: AcademyContext): void {
       section,
     );
     if (domainsList) {
-      const tags = qsa<HTMLElement>('.tag', domainsList);
-      gsap.set(tags, { opacity: 0, y: 12 });
-      const st = ScrollTrigger.create({
-        trigger: domainsList,
-        start: 'top 86%',
-        once: true,
-        onEnter: () => {
-          gsap.to(tags, {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.035,
-            ease: 'expo.out',
-          });
-        },
-      });
-      triggers.push(st);
+      fadeStaggeredList(domainsList, '.tag', 0.03, triggers, tweens);
     }
 
     const programList = qs<HTMLElement>(
@@ -66,28 +94,13 @@ export function init(ctx: AcademyContext): void {
       section,
     );
     if (programList) {
-      const steps = qsa<HTMLElement>('.program-step', programList);
-      gsap.set(steps, { opacity: 0, y: 12 });
-      const st = ScrollTrigger.create({
-        trigger: programList,
-        start: 'top 86%',
-        once: true,
-        onEnter: () => {
-          gsap.to(steps, {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.04,
-            ease: 'expo.out',
-          });
-        },
-      });
-      triggers.push(st);
+      fadeStaggeredList(programList, '.program-step', 0.035, triggers, tweens);
     }
   }
 
   cleanupFn = () => {
     triggers.forEach((t) => t.kill());
+    tweens.forEach((t) => t.kill());
     reviewHandle?.destroy();
     certHandle?.destroy();
   };

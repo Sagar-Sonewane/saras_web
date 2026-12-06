@@ -14,7 +14,6 @@ export interface SceneHandle {
   triggerShockwave: (ndcX: number, ndcY: number) => void;
   setIntroState: (opacity: number, scale: number) => void;
   setScrollDispersion: (progress: number) => void;
-  setBookendProgress: (progress: number) => void;
   destroy: () => void;
 }
 
@@ -22,7 +21,7 @@ export function createSphereScene(
   container: HTMLElement,
   device: DeviceInfo,
 ): SceneHandle {
-  if (!device.webgl) {
+  if (device.useStaticFallback) {
     const fallback = initSphereFallback(container);
     return {
       sphere: null,
@@ -30,7 +29,6 @@ export function createSphereScene(
       triggerShockwave: () => {},
       setIntroState: () => {},
       setScrollDispersion: () => {},
-      setBookendProgress: () => {},
       destroy: () => fallback.destroy(),
     };
   }
@@ -50,7 +48,6 @@ export function createSphereScene(
       triggerShockwave: () => {},
       setIntroState: () => {},
       setScrollDispersion: () => {},
-      setBookendProgress: () => {},
       destroy: () => fallback.destroy(),
     };
   }
@@ -76,18 +73,19 @@ export function createSphereScene(
   scene.add(sphere.group);
 
   let isHeroVisible = true;
-  let isContactVisible = false;
   let isTabVisible = !document.hidden;
   let contextLost = false;
+  let degradedToFallback = false;
+  let lowFpsSeconds = 0;
   let fallbackHandle: FallbackHandle | null = null;
   let needsStaticRender = true;
 
   const resize = (): void => {
-    if (contextLost) return;
+    if (contextLost || degradedToFallback) return;
     const rect = container.getBoundingClientRect();
     const width = Math.max(1, rect.width);
     const height = Math.max(1, rect.height);
-    const isMobile = window.innerWidth < 860;
+    const isMobile = window.innerWidth <= 860;
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     camera.aspect = width / height;
@@ -113,24 +111,14 @@ export function createSphereScene(
   ro.observe(container);
 
   const heroEl = document.getElementById('hero') ?? container;
-  const contactEl = document.getElementById('contact');
 
   const io = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (entry.target === heroEl) {
-          isHeroVisible = entry.isIntersecting;
-        } else if (contactEl && entry.target === contactEl) {
-          isContactVisible = entry.isIntersecting;
-        }
-      }
+      isHeroVisible = entries[0]?.isIntersecting ?? true;
     },
     { threshold: 0.01 },
   );
   io.observe(heroEl);
-  if (contactEl) {
-    io.observe(contactEl);
-  }
 
   const onVisibilityChange = (): void => {
     isTabVisible = !document.hidden;
@@ -173,7 +161,8 @@ export function createSphereScene(
     ): void {
       if (
         contextLost ||
-        (!isHeroVisible && !isContactVisible) ||
+        degradedToFallback ||
+        !isHeroVisible ||
         !isTabVisible
       ) {
         return;
@@ -185,6 +174,26 @@ export function createSphereScene(
           needsStaticRender = false;
         }
         return;
+      }
+
+      // Swap to static fallback if measured FPS drops below 30 fps for 2 seconds
+      if (dtSeconds > 1 / 30 && dtSeconds < 0.25) {
+        lowFpsSeconds += dtSeconds;
+        if (lowFpsSeconds >= 2) {
+          degradedToFallback = true;
+          ro.disconnect();
+          io.disconnect();
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          canvas.removeEventListener('webglcontextlost', onContextLost);
+          canvas.removeEventListener('webglcontextrestored', onContextRestored);
+          sphere.destroy();
+          renderer.dispose();
+          canvas.remove();
+          fallbackHandle = initSphereFallback(container);
+          return;
+        }
+      } else {
+        lowFpsSeconds = 0;
       }
 
       sphere.update(dtSeconds, pointer, camera, scrollVelocity);
@@ -200,10 +209,6 @@ export function createSphereScene(
     },
     setScrollDispersion(progress: number): void {
       sphere.setScrollDispersion(progress);
-      needsStaticRender = true;
-    },
-    setBookendProgress(progress: number): void {
-      sphere.setBookendProgress(progress);
       needsStaticRender = true;
     },
     destroy(): void {

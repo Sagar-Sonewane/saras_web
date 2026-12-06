@@ -46,38 +46,54 @@ export function initCodeReviewDemo(
     }
   }
 
-  if (reducedMotion) {
+  if (
+    reducedMotion ||
+    container.getBoundingClientRect().top <= window.innerHeight * 0.94
+  ) {
     return { destroy: () => {} };
   }
 
-  gsap.set(addedLines, { opacity: 0, x: -10 });
+  gsap.set(addedLines, { opacity: 0, x: -8 });
   if (commentCard) {
-    gsap.set(commentCard, { opacity: 0, y: 12 });
+    gsap.set(commentCard, { opacity: 0, y: 10 });
   }
 
   const tl = gsap.timeline({ paused: true });
   tl.to(addedLines, {
     opacity: 1,
     x: 0,
-    duration: 0.45,
+    duration: 0.65,
     stagger: 0.12,
-    ease: 'expo.out',
+    ease: 'power3.out',
+    clearProps: 'opacity,transform',
   });
   if (commentCard) {
     tl.to(
       commentCard,
-      { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out' },
-      '-=0.15',
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+      },
+      '-=0.25',
     );
   }
 
+  let played = false;
+  const play = (): void => {
+    if (played) return;
+    played = true;
+    tl.play();
+  };
+
   const trigger = ScrollTrigger.create({
     trigger: container,
-    start: 'top 80%',
+    start: 'top 90%',
     once: true,
-    onEnter: () => {
-      tl.play();
-    },
+    onEnter: play,
+    onEnterBack: play,
   });
 
   return {

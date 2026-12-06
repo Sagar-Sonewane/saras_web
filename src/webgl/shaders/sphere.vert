@@ -11,11 +11,14 @@ uniform float uBreathSpeed;
 uniform float uHoverStrength;
 uniform float uHoverRadius;
 uniform float uSwirlStrength;
+uniform float uLeftFade;
 uniform vec3 uMouse;
 
 attribute vec3 aSeed;
 
-varying float vEnergy;
+varying float vBreath;
+varying float vInteract;
+varying float vEdgeFade;
 
 #include ./noise.glsl
 
@@ -45,9 +48,14 @@ void main() {
   p += (aSeed - 0.5) * 2.0 * uDisperse * 2.5 + dir * uDisperse * 1.5;
   p *= 1.0 + uVelocity * 0.05 * motionScale;
 
-  vEnergy = f + wave + abs(n) * 0.65;
+  // Separate calm resting breath from hover/click energy
+  vBreath = clamp(abs(n), 0.0, 1.0);
+  vInteract = clamp(f + wave, 0.0, 1.0);
+
+  // Soft left-edge fade on desktop so particles never fight the headline
+  vEdgeFade = mix(1.0, smoothstep(-1.05, -0.2, p.x), uLeftFade);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_PointSize = uSize * uPixelRatio * (1.0 + vEnergy * 1.6) * (1.0 / max(0.1, -mv.z));
+  gl_PointSize = uSize * uPixelRatio * (1.0 + vInteract * 1.45) * (1.0 / max(0.1, -mv.z));
   gl_Position = projectionMatrix * mv;
 }

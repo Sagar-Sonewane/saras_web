@@ -4,6 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import type { DeviceInfo } from '../core/device';
 import type { PointerController } from '../core/pointer';
 import type { SceneHandle } from '../webgl/scene';
+import { initMarquee } from '../components/marquee';
 import { qs } from '../utils/dom';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -25,6 +26,7 @@ export function initHero(
   const actions = qs<HTMLElement>('.hero-actions', hero ?? document);
   const bottom = qs<HTMLElement>('.hero-bottom', hero ?? document);
   const hint = qs<HTMLElement>('.hero-hint', hero ?? document);
+  const marquee = initMarquee(device, hero ?? document);
 
   let split: SplitText | null = null;
   let introTl: gsap.core.Timeline | null = null;
@@ -35,7 +37,7 @@ export function initHero(
 
   if (!device.reducedMotion) {
     gsap.set([eyebrow, sub, actions, bottom], { opacity: 0, y: 20 });
-    scene.setIntroState(0, 0.9);
+    scene.setIntroState(0, 0.92);
   } else {
     scene.setIntroState(1, 1);
   }
@@ -75,6 +77,9 @@ export function initHero(
       split = SplitText.create(headline, {
         type: 'lines',
         mask: 'lines',
+      });
+      split.masks.forEach((mask) => {
+        mask.classList.add('split-mask');
       });
       gsap.set(split.lines, { yPercent: 110 });
     }
@@ -128,7 +133,13 @@ export function initHero(
     if (eyebrow) {
       introTl.to(
         eyebrow,
-        { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+        },
         0.05,
       );
     }
@@ -141,6 +152,12 @@ export function initHero(
           duration: 1.0,
           stagger: 0.08,
           ease: 'expo.out',
+          clearProps: 'transform',
+          onComplete: () => {
+            split?.masks.forEach((mask) => {
+              mask.classList.add('is-open');
+            });
+          },
         },
         0.12,
       );
@@ -149,7 +166,13 @@ export function initHero(
     if (sub) {
       introTl.to(
         sub,
-        { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+        },
         0.28,
       );
     }
@@ -157,7 +180,13 @@ export function initHero(
     if (actions) {
       introTl.to(
         actions,
-        { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: 'expo.out',
+          clearProps: 'opacity,transform',
+        },
         0.36,
       );
     }
@@ -165,7 +194,13 @@ export function initHero(
     if (bottom) {
       introTl.to(
         bottom,
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power2.out',
+          clearProps: 'opacity,transform',
+        },
         0.45,
       );
     }
@@ -174,6 +209,7 @@ export function initHero(
   return {
     playIntro,
     destroy: () => {
+      marquee.destroy();
       introTl?.kill();
       hintTl?.kill();
       scrollTrigger?.kill();

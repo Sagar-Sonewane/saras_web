@@ -54,7 +54,7 @@ async function boot(): Promise<void> {
     },
   });
 
-  theme.init({ device });
+  theme.init();
   nav.init({ lenis: motion.lenis, content: siteContent });
   copyEmail.init({ content: siteContent });
   magnetic.init();
@@ -70,7 +70,6 @@ async function boot(): Promise<void> {
     triggerShockwave: (x, y) => scene?.triggerShockwave(x, y),
     setIntroState: (opacity, scale) => scene?.setIntroState(opacity, scale),
     setScrollDispersion: (p) => scene?.setScrollDispersion(p),
-    setBookendProgress: (p) => scene?.setBookendProgress(p),
     destroy: () => scene?.destroy(),
   };
 
@@ -80,7 +79,7 @@ async function boot(): Promise<void> {
   academy.init({ device, content: siteContent });
   work.init();
   team.init({ device });
-  contact.init({ device, content: siteContent, scene: sceneProxy });
+  contact.init({ content: siteContent });
 
   const readyPromise = (async () => {
     const [{ createSphereScene }] = await Promise.all([

@@ -10,16 +10,16 @@ Built with vanilla TypeScript, Vite, Three.js, GSAP, and Lenis.
 
 ## Highlights
 
-- **Interactive WebGL Particle Sphere** ([`src/webgl/ParticleSphere.ts`](src/webgl/ParticleSphere.ts)): Fibonacci sphere rendered with `THREE.Points` and custom GLSL shaders ([`sphere.vert`](src/webgl/shaders/sphere.vert), [`sphere.frag`](src/webgl/shaders/sphere.frag), [`noise.glsl`](src/webgl/shaders/noise.glsl)) featuring 3D simplex noise breathing, object-space raycast hover distortion and tangential swirl, click/tap shockwaves, scroll dispersion, and a low-opacity contact bookend.
-- **Resilient Fallbacks & Reduced Motion**: Static 2D canvas sphere fallback ([`src/webgl/fallback.ts`](src/webgl/fallback.ts)) when WebGL is unavailable or context is lost; full `prefers-reduced-motion` support and readable static HTML fallback when JavaScript is disabled.
-- **Single Animation Loop** ([`src/core/motion.ts`](src/core/motion.ts)): One `gsap.ticker` loop drives Lenis smooth scrolling, `ScrollTrigger`, pointer damping, and WebGL rendering; rendering pauses automatically when the canvas is off-screen or the browser tab is hidden.
+- **Interactive WebGL Particle Sphere** ([`src/webgl/ParticleSphere.ts`](src/webgl/ParticleSphere.ts)): Fibonacci sphere rendered in the hero with `THREE.Points` and custom GLSL shaders ([`sphere.vert`](src/webgl/shaders/sphere.vert), [`sphere.frag`](src/webgl/shaders/sphere.frag), [`noise.glsl`](src/webgl/shaders/noise.glsl)) — calm off-white/sun glow with a soft left-edge fade at rest, vermilion hover distortion and tangential swirl on interaction, click/tap shockwaves, and scroll dispersion.
+- **Resilient Fallbacks & Reduced Motion**: Static 2D canvas dotted sphere fallback ([`src/webgl/fallback.ts`](src/webgl/fallback.ts)) when `prefers-reduced-motion`, low hardware hints (`deviceMemory <= 4`, `hardwareConcurrency <= 4`, `saveData`), low FPS (`< 30`), or WebGL unavailability/context loss occur; readable static HTML fallback when JavaScript is disabled.
+- **Single Animation Loop & Section Themes** ([`src/core/motion.ts`](src/core/motion.ts), [`src/core/theme.ts`](src/core/theme.ts)): One `gsap.ticker` loop drives Lenis smooth scrolling, `ScrollTrigger`, pointer damping, and WebGL rendering; `[data-theme="ink|paper"]` belongs to each `<section>` while the opaque fixed nav syncs its theme to the active section underneath.
 - **Editorial Sections (0–6)**:
-  - **0 · Hero**: SVG stroke preloader, `SplitText` mask reveal, particle sphere, cursor hint, and capabilities marquee.
-  - **1 · Services**: Interactive hover/focus rows (`Web`, `Mobile`, `AI & automation`) with live browser, phone, and chat sample demos.
+  - **0 · Hero**: SVG stroke preloader, 3-line headline framing with `SplitText` mask reveals, cursor hint, stacked mobile layout (`<= 860px`), and a width-measured seamless infinite capabilities marquee ([`src/components/marquee.ts`](src/components/marquee.ts)) running at `~60 px/s` with off-screen and tab-visibility pause.
+  - **1 · Services**: Hover/keyboard-focusable rows (`Web`, `Mobile`, `AI & automation`) driving a sticky desktop preview panel (`typingBrowser`, `phone`, `chat`) and inline mobile accordions without shifting neighbouring rows.
   - **2 · Process**: Scroll-scrubbed `Listen · Plan · Build · Test · Ship` progress line paired with a ticking release checklist (`Sample project · demo data`).
-  - **3 · SARAS Academy**: Mentor code-review diff (`Sample`), 11 domain tags, 10-step programme flow, and pointer-tilting completion certificate card with QR preview and non-accreditation notice.
+  - **3 · SARAS Academy**: Mentor code-review diff (`Sample`), 11 domain tags, 10-step programme flow, pointer-tilting completion certificate card with QR preview and non-accreditation notice, and stacked CTA.
   - **4 · Work & 5 · Team**: Labelled `Concept` rows and `Placeholder` founder profiles (no invented proof).
-  - **6 · Contact**: Validated enquiry form (`VITE_FORM_ENDPOINT`), honeypot field, copy-email button with Clipboard API fallback, and ink/paper scroll theme transitions.
+  - **6 · Contact**: Validated enquiry form (`VITE_FORM_ENDPOINT`), accessible custom listbox dropdown ([`src/components/dropdown.ts`](src/components/dropdown.ts)) with full keyboard navigation/type-ahead/auto-flip on desktop and dark native `<select>` fallback on `pointer: coarse`, honeypot field, and dev email hidden until configured.
 
 ---
 
@@ -67,17 +67,17 @@ saras-site/
    │  ├─ components.css        # Buttons, tags, demo frames, form, preloader
    │  └─ sections.css          # Hero & section-specific styles
    ├─ core/
-   │  ├─ device.ts             # Reduced motion, pointer, WebGL & particle budget
+   │  ├─ device.ts             # Reduced motion, pointer, WebGL & hardware fallback flags
    │  ├─ motion.ts             # Lenis + ScrollTrigger on a single gsap.ticker loop
    │  ├─ pointer.ts            # Passive smoothed pointer & tap tracking
-   │  └─ theme.ts              # Ink/paper background transitions on scroll
+   │  └─ theme.ts              # Section-owned ink/paper theme sync for opaque nav
    ├─ webgl/
-   │  ├─ scene.ts              # Renderer, resize, visibility pause, context loss
+   │  ├─ scene.ts              # Renderer, resize, visibility pause, FPS monitor, context loss
    │  ├─ ParticleSphere.ts     # Fibonacci sphere, uniforms, raycast hover, dev GUI
    │  ├─ fallback.ts           # Static 2D canvas dotted sphere fallback
    │  └─ shaders/              # noise.glsl, sphere.vert, sphere.frag
    ├─ components/
-   │  ├─ nav.ts  copyEmail.ts  magnetic.ts  splitReveal.ts  preloader.ts  form.ts
+   │  ├─ copyEmail.ts  dropdown.ts  form.ts  magnetic.ts  marquee.ts  nav.ts  preloader.ts  splitReveal.ts
    │  └─ demos/                # typingBrowser, phone, chat, checklist, codeReview, certificate
    ├─ sections/                # hero, services, process, academy, work, team, contact
    └─ utils/                   # math.ts, dom.ts
@@ -137,6 +137,7 @@ Project specifications and checklists live alongside the codebase:
 - [`TECH_STACK.md`](./TECH_STACK.md) — Library choices and installed versions
 - [`CONTENT.md`](./CONTENT.md) — Approved copy deck and placeholder rules
 - [`QA_CHECKLIST.md`](./QA_CHECKLIST.md) — Performance, accessibility, SEO, and pre-launch checks
+- [`OPTIMIZATION_PASS.md`](./OPTIMIZATION_PASS.md) — Review findings, layout/contrast/mobile fixes, and acceptance checklist
 - [`STATUS.md`](./STATUS.md) — Living progress tracker and open questions
 
 ---

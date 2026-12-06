@@ -1,3 +1,4 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SiteContent } from '../content/site';
 import type { DeviceInfo } from '../core/device';
 import {
@@ -19,10 +20,12 @@ export function init(ctx: ServicesContext): void {
   destroy();
 
   const list = qs<HTMLElement>('[data-mount="services-list"]');
+  const previewHost = qs<HTMLElement>('[data-mount="services-preview"]');
   if (!list) return;
 
   const rows = qsa<HTMLLIElement>('.service-row', list);
-  const demos = new Map<string, DemoInstance>();
+  const desktopDemos = new Map<string, DemoInstance>();
+  const mobileDemos = new Map<string, DemoInstance>();
   const cleanups: Array<() => void> = [];
 
   const createDemoFor = (id: string): DemoInstance | null => {
@@ -43,65 +46,89 @@ export function init(ctx: ServicesContext): void {
     return null;
   };
 
-  let activeId: string | null = null;
+  let activeDesktopId = '';
+  let openMobileId: string | null = null;
 
-  const activateRow = (row: HTMLLIElement, playAnim: boolean): void => {
-    const id = row.dataset.service ?? '';
+  const isMobileAccordion = (): boolean => window.innerWidth <= 1024;
+
+  const showDesktopPreview = (id: string, playAnim: boolean): void => {
     rows.forEach((r) => {
-      const match = r === row;
+      const match = r.dataset.service === id;
+      r.classList.toggle('is-active', match);
+    });
+
+    if (!previewHost || activeDesktopId === id) return;
+    const demo = desktopDemos.get(id);
+    if (!demo) return;
+
+    activeDesktopId = id;
+    previewHost.textContent = '';
+    previewHost.append(demo.element);
+    if (playAnim) {
+      demo.play();
+    }
+  };
+
+  const toggleMobileAccordion = (id: string): void => {
+    const nextId = openMobileId === id ? null : id;
+    openMobileId = nextId;
+
+    rows.forEach((r) => {
+      const match = r.dataset.service === nextId;
+      r.classList.toggle('is-open', match);
       r.classList.toggle('is-active', match);
       r.setAttribute('aria-expanded', String(match));
     });
-    if (playAnim && activeId !== id) {
-      demos.get(id)?.play();
-    }
-    activeId = id;
-  };
 
-  const deactivateAll = (): void => {
-    activeId = null;
-    rows.forEach((r) => {
-      r.classList.remove('is-active');
-      r.setAttribute('aria-expanded', 'false');
-    });
+    if (nextId) {
+      mobileDemos.get(nextId)?.play();
+    }
+    ScrollTrigger.refresh();
   };
 
   rows.forEach((row) => {
     const id = row.dataset.service ?? '';
-    const demoSlot = qs<HTMLElement>('[data-mount="service-demo"]', row);
-    const demo = createDemoFor(id);
+    const desktopDemo = createDemoFor(id);
+    const mobileDemo = createDemoFor(id);
 
-    if (demo && demoSlot) {
-      demoSlot.textContent = '';
-      demoSlot.append(demo.element);
-      demos.set(id, demo);
+    if (desktopDemo) {
+      desktopDemos.set(id, desktopDemo);
+    }
+
+    const accordionSlot = qs<HTMLElement>('[data-mount="service-demo"]', row);
+    if (mobileDemo && accordionSlot) {
+      accordionSlot.textContent = '';
+      accordionSlot.append(mobileDemo.element);
+      mobileDemos.set(id, mobileDemo);
     }
 
     const onEnter = (): void => {
-      if (ctx.device.hoverCapable) {
-        activateRow(row, true);
+      if (!isMobileAccordion() && ctx.device.hoverCapable) {
+        showDesktopPreview(id, true);
       }
     };
 
     const onFocus = (): void => {
-      activateRow(row, true);
+      if (!isMobileAccordion()) {
+        showDesktopPreview(id, true);
+      }
     };
 
     const onClick = (): void => {
-      if (activeId === id && !ctx.device.hoverCapable) {
-        deactivateAll();
+      if (isMobileAccordion()) {
+        toggleMobileAccordion(id);
       } else {
-        activateRow(row, true);
+        showDesktopPreview(id, true);
       }
     };
 
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (activeId === id) {
-          deactivateAll();
+        if (isMobileAccordion()) {
+          toggleMobileAccordion(id);
         } else {
-          activateRow(row, true);
+          showDesktopPreview(id, true);
         }
       }
     };
@@ -119,18 +146,18 @@ export function init(ctx: ServicesContext): void {
     });
   });
 
-  const onListLeave = (): void => {
-    if (ctx.device.hoverCapable) {
-      deactivateAll();
-    }
-  };
-  list.addEventListener('pointerleave', onListLeave);
+  // Populate default desktop preview without playing animation until interaction/enter
+  const firstId = rows[0]?.dataset.service ?? '';
+  if (firstId) {
+    showDesktopPreview(firstId, false);
+  }
 
   cleanupFn = () => {
-    list.removeEventListener('pointerleave', onListLeave);
     cleanups.forEach((fn) => fn());
-    demos.forEach((d) => d.destroy());
-    demos.clear();
+    desktopDemos.forEach((d) => d.destroy());
+    mobileDemos.forEach((d) => d.destroy());
+    desktopDemos.clear();
+    mobileDemos.clear();
   };
 }
 

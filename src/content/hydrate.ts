@@ -30,6 +30,58 @@ function renderAccentHeadline(
   }
 }
 
+function renderHeroHeadline(
+  el: Element | null,
+  headline: AccentHeadline,
+): void {
+  if (!el) return;
+  el.textContent = '';
+
+  // Manual 3-line desktop cadence: "We build software" / "that *works*, and" / "developers who can."
+  const splitPhrase = 'software ';
+  const beforeIdx = headline.before.indexOf(splitPhrase);
+  const afterSplit = ', and ';
+  const afterIdx = headline.after.indexOf(afterSplit);
+
+  if (beforeIdx !== -1 && afterIdx !== -1) {
+    const line1Text = headline.before
+      .slice(0, beforeIdx + splitPhrase.length)
+      .trimEnd();
+    const line2Prefix = headline.before.slice(beforeIdx + splitPhrase.length);
+    const line2Suffix = headline.after
+      .slice(0, afterIdx + afterSplit.length)
+      .trimEnd();
+    const line3Text = headline.after
+      .slice(afterIdx + afterSplit.length)
+      .trimStart();
+
+    const l1 = document.createElement('span');
+    l1.className = 'hero-line';
+    l1.textContent = line1Text;
+
+    const l2 = document.createElement('span');
+    l2.className = 'hero-line';
+    l2.append(document.createTextNode(line2Prefix));
+    const em = document.createElement('em');
+    em.textContent = headline.accent;
+    l2.append(em, document.createTextNode(line2Suffix));
+
+    const l3 = document.createElement('span');
+    l3.className = 'hero-line';
+    l3.textContent = line3Text;
+
+    el.append(
+      l1,
+      document.createTextNode(' '),
+      l2,
+      document.createTextNode(' '),
+      l3,
+    );
+    return;
+  }
+
+  renderAccentHeadline(el, headline);
+}
 function renderButtonLabel(el: Element, label: string): void {
   el.textContent = '';
   const trimmed = label.trimEnd();
@@ -46,29 +98,36 @@ function renderButtonLabel(el: Element, label: string): void {
   }
 }
 
-function renderMarqueeTrack(
+function renderMarqueeGroup(
   items: readonly string[],
   isClone: boolean,
-): HTMLElement {
-  const track = document.createElement('ul');
-  track.className = isClone
-    ? 'hero-marquee__track hero-marquee__track--clone'
-    : 'hero-marquee__track';
+): HTMLUListElement {
+  const group = document.createElement('ul');
+  group.className = isClone
+    ? 'marquee__group marquee__group--clone'
+    : 'marquee__group';
+  group.dataset.mount = isClone ? 'hero-marquee-clone' : 'hero-marquee-group';
   if (isClone) {
-    track.setAttribute('aria-hidden', 'true');
+    group.setAttribute('aria-hidden', 'true');
   }
 
   items.forEach((label) => {
     const li = document.createElement('li');
-    li.textContent = label;
-    const sep = document.createElement('li');
-    sep.className = 'hero-marquee__sep';
+    li.className = 'marquee__item';
+
+    const text = document.createElement('span');
+    text.textContent = label;
+
+    const sep = document.createElement('span');
+    sep.className = 'marquee__sep';
     sep.setAttribute('aria-hidden', 'true');
     sep.textContent = '✦';
-    track.append(li, sep);
+
+    li.append(text, sep);
+    group.append(li);
   });
 
-  return track;
+  return group;
 }
 
 export function hydrateSiteContent(content: SiteContent): void {
@@ -113,7 +172,7 @@ export function hydrateSiteContent(content: SiteContent): void {
   populateNavLinks(document.querySelector('[data-mount="mobile-nav-links"]'));
 
   // Hero
-  renderAccentHeadline(
+  renderHeroHeadline(
     document.querySelector('[data-mount="hero-headline"]'),
     content.hero.headline,
   );
@@ -134,10 +193,14 @@ export function hydrateSiteContent(content: SiteContent): void {
   const heroMarquee = document.querySelector('[data-mount="hero-marquee"]');
   if (heroMarquee) {
     heroMarquee.textContent = '';
-    heroMarquee.append(
-      renderMarqueeTrack(content.hero.marquee, false),
-      renderMarqueeTrack(content.hero.marquee, true),
+    const track = document.createElement('div');
+    track.className = 'marquee__track';
+    track.dataset.mount = 'hero-marquee-track';
+    track.append(
+      renderMarqueeGroup(content.hero.marquee, false),
+      renderMarqueeGroup(content.hero.marquee, true),
     );
+    heroMarquee.append(track);
   }
 
   // Services (hover rows with live demo slot)
@@ -345,9 +408,18 @@ export function hydrateSiteContent(content: SiteContent): void {
       disc.setAttribute('aria-hidden', 'true');
       disc.textContent = member.initials;
 
+      const heading = document.createElement('div');
+      heading.className = 'team-row__heading';
+
       const name = document.createElement('h3');
       name.className = 'team-row__name';
       name.textContent = member.name;
+
+      const badge = document.createElement('span');
+      badge.className = 'tag team-row__badge';
+      badge.textContent = member.badge;
+
+      heading.append(name, badge);
 
       const role = document.createElement('p');
       role.className = 'tag team-row__role';
@@ -357,7 +429,7 @@ export function hydrateSiteContent(content: SiteContent): void {
       note.className = 'muted team-row__note';
       note.textContent = member.note;
 
-      li.append(disc, name, role, note);
+      li.append(disc, heading, role, note);
       teamList.append(li);
     }
   }
@@ -367,10 +439,20 @@ export function hydrateSiteContent(content: SiteContent): void {
     document.querySelector('[data-mount="contact-headline"]'),
     content.contact.headline,
   );
+  const emailRow = document.querySelector<HTMLElement>(
+    '[data-mount="contact-email-row"]',
+  );
   const emailLink = document.querySelector<HTMLAnchorElement>(
     '[data-mount="contact-email-link"]',
   );
-  if (emailLink) {
+  const hasRealEmail =
+    Boolean(content.global.email) &&
+    content.global.email !== 'hello@example.com';
+
+  if (emailRow) {
+    emailRow.hidden = !hasRealEmail;
+  }
+  if (emailLink && hasRealEmail) {
     emailLink.href = `mailto:${content.global.email}`;
     emailLink.textContent = content.global.email;
   }

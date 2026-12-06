@@ -22,6 +22,7 @@ import fragmentShader from './shaders/sphere.frag';
 
 export interface SphereParams {
   pointSize: number;
+  restAlpha: number;
   breathAmp: number;
   breathSpeed: number;
   rotationSpeed: number;
@@ -36,17 +37,18 @@ export interface SphereParams {
 }
 
 const DEFAULT_PARAMS: SphereParams = {
-  pointSize: 13.5,
-  breathAmp: 0.06,
-  breathSpeed: 0.12,
-  rotationSpeed: 0.05,
-  parallaxDeg: 10,
+  pointSize: 10.5,
+  restAlpha: 0.56,
+  breathAmp: 0.05,
+  breathSpeed: 0.11,
+  rotationSpeed: 0.045,
+  parallaxDeg: 8,
   hoverStrength: 0.35,
   hoverRadius: 0.55,
   hoverLerp: 5.5,
   swirlStrength: 0.12,
   colorA: '#F4EEE4',
-  colorSun: '#FFC53D',
+  colorSun: '#D8A24A',
   colorB: '#FF4B2B',
 };
 
@@ -97,12 +99,9 @@ export class ParticleSphere {
   private baseScale = 1.25;
   private basePos = new Vector3(0.65, 0.05, 0);
   private isMobile = false;
-  private visibleWidth = 4;
-  private visibleHeight = 3.6;
   private introScale = 1;
   private introOpacity = 1;
   private scrollProgress = 0;
-  private bookendProgress = 0;
   private smoothVelocity = 0;
   private elapsed = 0;
   private baseRotY = 0;
@@ -136,10 +135,12 @@ export class ParticleSphere {
         uHoverStrength: { value: this.params.hoverStrength },
         uHoverRadius: { value: this.params.hoverRadius },
         uSwirlStrength: { value: this.params.swirlStrength },
+        uLeftFade: { value: 1 },
         uColorA: { value: new Color(this.params.colorA) },
         uColorSun: { value: new Color(this.params.colorSun) },
         uColorB: { value: new Color(this.params.colorB) },
         uOpacity: { value: reducedMotion ? 1 : 0 },
+        uRestAlpha: { value: this.params.restAlpha },
       },
     });
 
@@ -166,21 +167,26 @@ export class ParticleSphere {
     visibleHeight: number,
     isMobile: boolean,
   ): void {
-    this.visibleWidth = visibleWidth;
-    this.visibleHeight = visibleHeight;
     this.isMobile = isMobile;
 
     if (isMobile) {
+      // Mobile stack container (~42svh): sphere fills cleanly with zero left-edge clipping
       this.baseScale = clamp(
-        Math.min(visibleHeight * 0.28, visibleWidth * 0.4),
-        0.72,
-        1.08,
+        Math.min(visibleHeight * 0.4, visibleWidth * 0.36),
+        0.75,
+        1.12,
       );
-      this.basePos.set(visibleWidth * 0.08, visibleHeight * 0.14, 0);
+      this.basePos.set(0, 0, 0);
+      this.material.uniforms.uLeftFade.value = 0;
     } else {
-      // Sphere fills ~70% of viewport height and sits centred-right
-      this.baseScale = clamp(visibleHeight * 0.35, 0.95, 1.45);
-      this.basePos.set(visibleWidth * 0.14, visibleHeight * 0.03, 0);
+      // Sphere anchored in cols 7-12, diameter ~min(62vh, 44vw), slightly below headline centre
+      this.baseScale = clamp(
+        Math.min(visibleHeight * 0.31, visibleWidth * 0.22),
+        0.72,
+        1.15,
+      );
+      this.basePos.set(visibleWidth * 0.23, -visibleHeight * 0.04, 0);
+      this.material.uniforms.uLeftFade.value = 1;
     }
 
     this.applyTransform();
@@ -196,21 +202,7 @@ export class ParticleSphere {
   public setScrollDispersion(progress: number): void {
     if (this.reducedMotion) return;
     this.scrollProgress = clamp(progress, 0, 1);
-    if (this.bookendProgress <= 0.001) {
-      this.material.uniforms.uDisperse.value = this.scrollProgress;
-    }
-    this.applyOpacity();
-    this.applyTransform();
-  }
-
-  public setBookendProgress(progress: number): void {
-    if (this.reducedMotion) return;
-    this.bookendProgress = clamp(progress, 0, 1);
-    if (this.bookendProgress > 0.001) {
-      this.material.uniforms.uDisperse.value = 0.2;
-    } else {
-      this.material.uniforms.uDisperse.value = this.scrollProgress;
-    }
+    this.material.uniforms.uDisperse.value = this.scrollProgress;
     this.applyOpacity();
     this.applyTransform();
   }
@@ -260,20 +252,22 @@ export class ParticleSphere {
     this.smoothVelocity = damp(this.smoothVelocity, targetVel, 10, dt);
     this.material.uniforms.uVelocity.value = this.smoothVelocity;
 
-    // Slow idle Y rotation + smoothed pointer parallax (up to ~10 deg)
+    // Slow idle Y rotation + smoothed pointer parallax on desktop only
     this.baseRotY += dt * this.params.rotationSpeed;
-    const maxParallax = MathUtils.degToRad(this.params.parallaxDeg);
+    const maxParallax = this.isMobile
+      ? 0
+      : MathUtils.degToRad(this.params.parallaxDeg);
     const targetTiltX = -pointer.smoothY * maxParallax;
     const targetTiltY = this.baseRotY + pointer.smoothX * maxParallax;
 
     this.group.rotation.x = damp(this.group.rotation.x, targetTiltX, 6, dt);
     this.group.rotation.y = damp(this.group.rotation.y, targetTiltY, 6, dt);
 
-    // Raycast smoothed pointer against invisible 1.3x sphere in object space
+    // Raycast smoothed pointer against invisible 1.3x sphere in object space (desktop only)
     this.group.updateMatrixWorld(true);
     let hovering = false;
 
-    if (pointer.active && this.scrollProgress < 0.75) {
+    if (!this.isMobile && pointer.active && this.scrollProgress < 0.75) {
       this.ndcVec.set(pointer.ndcX, pointer.ndcY);
       this.raycaster.setFromCamera(this.ndcVec, camera);
       this.invMatrix.copy(this.group.matrixWorld).invert();
@@ -308,26 +302,11 @@ export class ParticleSphere {
   }
 
   private applyOpacity(): void {
-    if (this.bookendProgress > 0.001) {
-      this.material.uniforms.uOpacity.value = 0.28 * this.bookendProgress;
-      return;
-    }
     const scrollFade = 1 - clamp(this.scrollProgress * 1.15, 0, 1);
     this.material.uniforms.uOpacity.value = this.introOpacity * scrollFade;
   }
 
   private applyTransform(): void {
-    if (this.bookendProgress > 0.001) {
-      const bookendScale = this.baseScale * 0.52;
-      this.group.scale.setScalar(bookendScale);
-      const bx = this.isMobile ? 0 : -this.visibleWidth * 0.22;
-      const by = this.isMobile
-        ? -this.visibleHeight * 0.12
-        : -this.visibleHeight * 0.14;
-      this.group.position.set(bx, by, 0);
-      return;
-    }
-
     const scrollScale = 1 - 0.4 * this.scrollProgress;
     const finalScale = this.baseScale * this.introScale * scrollScale;
     this.group.scale.setScalar(finalScale);
@@ -349,12 +328,20 @@ export class ParticleSphere {
 
     const gui = new GUI({ title: 'Sphere Tuning (Dev)' });
     gui.close();
+    gui.domElement.style.top = '84px';
+    gui.domElement.style.right = '16px';
 
     gui
-      .add(this.params, 'pointSize', 4, 28, 0.5)
+      .add(this.params, 'pointSize', 4, 24, 0.5)
       .name('Point size')
       .onChange((v: number) => {
         this.material.uniforms.uSize.value = v;
+      });
+    gui
+      .add(this.params, 'restAlpha', 0.15, 1, 0.02)
+      .name('Rest alpha')
+      .onChange((v: number) => {
+        this.material.uniforms.uRestAlpha.value = v;
       });
     gui
       .add(this.params, 'breathAmp', 0, 0.2, 0.005)

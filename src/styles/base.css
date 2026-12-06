@@ -51,8 +51,8 @@ body {
   font-size: var(--fs-body);
   font-weight: 400;
   line-height: 1.6;
-  color: var(--text-on-ink);
-  background-color: var(--ink);
+  color: var(--fg);
+  background-color: var(--bg);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -107,13 +107,13 @@ h4 {
 
 h1 {
   font-size: var(--fs-hero);
-  line-height: 0.95;
+  line-height: 1.02;
   letter-spacing: -0.035em;
 }
 
 h2 {
   font-size: var(--fs-h2);
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.03em;
 }
 
@@ -126,9 +126,13 @@ h3 {
 h1 em,
 h2 em,
 h3 em {
+  display: inline-block;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
+  font-size: 1.04em;
+  padding-inline: 0.04em 0.08em;
+  line-height: 1.05;
 }
 
 p {
@@ -146,7 +150,7 @@ samp {
 /* Selection & focus */
 ::selection {
   background-color: var(--vermilion);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 :focus-visible {
@@ -162,8 +166,8 @@ samp {
   z-index: 1000;
   padding: 10px 18px;
   border-radius: var(--radius-pill);
-  background-color: var(--vermilion);
-  color: #ffffff;
+  background-color: var(--vermilion-btn);
+  color: var(--on-accent);
   font-family: var(--font-mono);
   font-size: var(--fs-small);
   transform: translateY(-220%);
@@ -188,4 +192,8 @@ samp {
 
 .muted {
   color: var(--muted);
+}
+
+[hidden] {
+  display: none !important;
 }

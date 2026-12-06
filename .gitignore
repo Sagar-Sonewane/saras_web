@@ -1,11 +1,15 @@
 # Dependencies
 node_modules
+.pnpm-store
 
 # Build outputs & caches
 dist
 dist-ssr
 .vite
 .vercel
+.cache
+.eslintcache
+.stylelintcache
 *.tsbuildinfo
 
 # Environment files (keep .env.example)
@@ -22,9 +26,13 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Test & audit artifacts
+# Test, coverage & audit artifacts
+coverage
 playwright-report
 test-results
+qa-shots
+.tmp
+tmp
 .lighthouseci
 *.lighthouseci
 

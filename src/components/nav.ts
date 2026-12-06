@@ -1,10 +1,6 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 import type { SiteContent } from '../content/site';
 import { qs, qsa } from '../utils/dom';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export interface NavContext {
   lenis: Lenis | null;
@@ -16,44 +12,8 @@ let cleanupFn: (() => void) | null = null;
 export function init(ctx: NavContext): void {
   destroy();
 
-  const header = qs<HTMLElement>('[data-mount="site-header"]');
   const toggle = qs<HTMLButtonElement>('[data-mount="nav-toggle"]');
   const mobileMenu = qs<HTMLElement>('[data-mount="mobile-menu"]');
-  if (!header) return;
-
-  const triggers: ScrollTrigger[] = [];
-
-  // Switch nav theme to match the underlying section surface
-  const surfaces = qsa<HTMLElement>('main > section[data-surface]');
-  surfaces.forEach((section) => {
-    const theme = section.dataset.surface;
-    if (!theme) return;
-
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top 40px',
-      end: 'bottom 40px',
-      onEnter: () => {
-        header.dataset.theme = theme;
-      },
-      onEnterBack: () => {
-        header.dataset.theme = theme;
-      },
-    });
-    triggers.push(trigger);
-  });
-
-  const hero = qs<HTMLElement>('#hero');
-  if (hero) {
-    const scrollStateTrigger = ScrollTrigger.create({
-      trigger: hero,
-      start: 'top -24px',
-      onEnter: () => header.classList.add('is-scrolled'),
-      onLeaveBack: () => header.classList.remove('is-scrolled'),
-    });
-    triggers.push(scrollStateTrigger);
-  }
-
   const mainEl = qs<HTMLElement>('main');
   const footerEl = qs<HTMLElement>('footer');
   let isOpen = false;
@@ -107,7 +67,6 @@ export function init(ctx: NavContext): void {
   });
 
   cleanupFn = () => {
-    triggers.forEach((t) => t.kill());
     toggle?.removeEventListener('click', onToggleClick);
     window.removeEventListener('keydown', onKeyDown);
     mobileLinks.forEach((link) => {

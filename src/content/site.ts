@@ -61,6 +61,7 @@ export interface TeamMember {
   readonly id: string;
   readonly initials: string;
   readonly name: string;
+  readonly badge: string;
   readonly role: string;
   readonly note: string;
 }
@@ -504,21 +505,24 @@ export const siteContent: SiteContent = {
       {
         id: 'founder-1',
         initials: 'P1',
-        name: 'Founder name (Placeholder)',
+        name: 'Founder name',
+        badge: 'Placeholder',
         role: 'Role (Placeholder)',
         note: 'One line about what they build or mentor (Placeholder).',
       },
       {
         id: 'founder-2',
         initials: 'P2',
-        name: 'Founder name (Placeholder)',
+        name: 'Founder name',
+        badge: 'Placeholder',
         role: 'Role (Placeholder)',
         note: 'One line about what they build or mentor (Placeholder).',
       },
       {
         id: 'founder-3',
         initials: 'P3',
-        name: 'Founder name (Placeholder)',
+        name: 'Founder name',
+        badge: 'Placeholder',
         role: 'Role (Placeholder)',
         note: 'One line about what they build or mentor (Placeholder).',
       },

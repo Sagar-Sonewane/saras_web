@@ -4,12 +4,17 @@ export interface DeviceInfo {
   readonly hoverCapable: boolean;
   readonly webgl: boolean;
   readonly isMobile: boolean;
+  readonly saveData: boolean;
+  readonly useStaticFallback: boolean;
   readonly particleCount: number;
   readonly pixelRatio: number;
 }
 
-interface NavigatorWithMemory extends Navigator {
+interface NavigatorWithHints extends Navigator {
   deviceMemory?: number;
+  connection?: {
+    saveData?: boolean;
+  };
 }
 
 function detectWebGL(): boolean {
@@ -33,15 +38,10 @@ function detectWebGL(): boolean {
 }
 
 function computeParticleCount(width: number): number {
-  const nav = navigator as NavigatorWithMemory;
-  const memory = nav.deviceMemory ?? 8;
-  const cores = navigator.hardwareConcurrency ?? 8;
-  const lowEnd = memory <= 2 || cores <= 2;
-
-  if (width < 768 || lowEnd) {
-    return 6000;
+  if (width <= 860) {
+    return 5000;
   }
-  if (width < 1100 || memory <= 4 || cores <= 4) {
+  if (width < 1100) {
     return 10000;
   }
   return 16000;
@@ -49,6 +49,8 @@ function computeParticleCount(width: number): number {
 
 export function detectDevice(): DeviceInfo {
   const width = window.innerWidth;
+  const nav = navigator as NavigatorWithHints;
+
   const reducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
@@ -56,15 +58,28 @@ export function detectDevice(): DeviceInfo {
   const hoverCapable = window.matchMedia(
     '(hover: hover) and (pointer: fine)',
   ).matches;
-  const isMobile = width < 768;
+  const isMobile = width <= 860;
+  const webgl = detectWebGL();
+  const saveData = Boolean(nav.connection?.saveData);
+
+  const lowMemory =
+    typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4;
+  const lowCores =
+    typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
+
+  const useStaticFallback =
+    reducedMotion || !webgl || lowMemory || lowCores || saveData;
+
   const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
   return {
     reducedMotion,
     coarsePointer,
     hoverCapable,
-    webgl: detectWebGL(),
+    webgl,
     isMobile,
+    saveData,
+    useStaticFallback,
     particleCount: computeParticleCount(width),
     pixelRatio,
   };

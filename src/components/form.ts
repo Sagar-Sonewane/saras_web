@@ -1,5 +1,6 @@
 import type { SiteContent } from '../content/site';
 import { qs } from '../utils/dom';
+import { initDropdown, type DropdownController } from './dropdown';
 
 export interface FormContext {
   content: SiteContent;
@@ -41,6 +42,9 @@ export function init(ctx: FormContext): void {
   const nameErr = qs<HTMLElement>('[data-error-for="name"]', form);
   const emailErr = qs<HTMLElement>('[data-error-for="email"]', form);
   const messageErr = qs<HTMLElement>('[data-error-for="message"]', form);
+  const intentDropdown: DropdownController | null = intentSelect
+    ? initDropdown(intentSelect)
+    : null;
 
   const { form: copy } = ctx.content.contact;
 
@@ -163,6 +167,7 @@ export function init(ctx: FormContext): void {
   form.addEventListener('input', onInputClear);
 
   cleanupFn = () => {
+    intentDropdown?.destroy();
     form.removeEventListener('submit', onSubmit);
     form.removeEventListener('input', onInputClear);
   };

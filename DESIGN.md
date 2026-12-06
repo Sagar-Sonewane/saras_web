@@ -77,9 +77,9 @@ Use `text-wrap: balance` on headlines and `text-wrap: pretty` on paragraphs. Use
 
 ## 6. Layout per section
 
-**Nav (fixed):** left wordmark `SARAS` + small vermilion dot · centre/right anchor links (Services, Process, Academy, Work, Contact) · right "Copy email" button. Becomes a minimal menu on mobile. Blends with hero (transparent) and switches colour with the section underneath (use ScrollTrigger to toggle `data-theme`).
+**Nav (fixed):** left wordmark `SARAS` + small vermilion dot · centre/right anchor links (Services, Process, Academy, Work, Contact) · right "Copy email" button. Becomes a minimal menu on mobile. Uses an opaque theme-matched background (`--bg`, 1 px hairline) and switches `data-theme` to match the section underneath.
 
-**0 · Hero (100svh, ink):** sphere centred-right, filling ~70% of the viewport height. Headline bottom-left over the sphere's lower-left quadrant (z-index above canvas). Eyebrow above headline, sub-copy and two buttons below. Bottom edge: thin technologies marquee in mono. Cursor hint "Move your cursor" fades in once, then away.
+**0 · Hero (100svh, ink):** text block in columns 1–7 (eyebrow → 3-line H1 → sub-copy → both buttons above the fold at 1920×1080 and 1366×768). Sphere anchored to columns 7–12 (`min(62vh, 44vw)`), calm at rest with a soft left-edge fade; vermilion energy appears on hover/click. On `<= 860px`, hero stacks with a `~42svh` sphere block above the copy. Bottom edge: transparent technologies marquee with hairline top border. Cursor hint "Move your cursor" fades in once near the sphere, then away.
 
 **1 · Services (paper):** label + H2 on columns 1–6. Below, three full-width **rows** (not cards): big service name left, one-line description centre, tags right, hairline between. Hovering a row slides in a small live demo on the right (typing browser / phone / chat bubble) and tints the row `--paper-2`. "Also available" line underneath.
 
@@ -91,7 +91,7 @@ Use `text-wrap: balance` on headlines and `text-wrap: pretty` on paragraphs. Use
 
 **5 · Team (paper):** rows: name placeholder, role placeholder, one-line note. Photos optional; use initials discs until real photos exist.
 
-**6 · Contact (ink):** giant "Got an idea? *Say hi.*", large email with copy button, short form (name, email, I'm here for, message). Small sphere echo (reduced) behind. Footer with tagline, Nagpur, ©, "Designed & coded in Nagpur".
+**6 · Contact (ink):** giant "Got an idea? *Say hi.*", short form (name, email, I'm here for, message), and contact email once real details are configured (hidden while placeholder). No sphere behind Contact. Footer with tagline, Nagpur, ©, "Designed & coded in Nagpur".
 
 ## 7. Components
 - **Button primary:** vermilion fill, text white, pill radius, 14×26 padding, magnetic hover (desktop only), arrow nudges 4 px on hover.

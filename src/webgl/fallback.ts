@@ -5,7 +5,8 @@ export interface FallbackHandle {
 }
 
 /**
- * Static 2D dotted Fibonacci sphere used when WebGL is unavailable or context is lost.
+ * Static 2D dotted Fibonacci sphere used for reduced motion, low-spec devices,
+ * data-saver, FPS fallback, or when WebGL is unavailable/lost.
  */
 export function initSphereFallback(container: HTMLElement): FallbackHandle {
   const canvas = document.createElement('canvas');
@@ -21,21 +22,21 @@ export function initSphereFallback(container: HTMLElement): FallbackHandle {
     const rect = container.getBoundingClientRect();
     const width = Math.max(1, rect.width);
     const height = Math.max(1, rect.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = window.innerWidth <= 860;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    const isMobile = width < 860;
     const radius = isMobile
-      ? clamp(Math.min(width * 0.38, height * 0.27), 110, 210)
-      : clamp(height * 0.34, 180, 340);
-    const cx = isMobile ? width * 0.55 : width * 0.64;
-    const cy = isMobile ? height * 0.34 : height * 0.46;
+      ? clamp(Math.min(width * 0.36, height * 0.42), 95, 175)
+      : clamp(Math.min(height * 0.3, width * 0.22), 140, 290);
+    const cx = isMobile ? width * 0.5 : width * 0.69;
+    const cy = isMobile ? height * 0.5 : height * 0.53;
 
-    const count = 1400;
+    const count = isMobile ? 900 : 1400;
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
     for (let i = 0; i < count; i += 1) {
@@ -45,18 +46,19 @@ export function initSphereFallback(container: HTMLElement): FallbackHandle {
       const x = Math.cos(theta) * r;
       const z = Math.sin(theta) * r;
 
-      if (z < -0.25) continue;
+      if (z < -0.2) continue;
+
+      const edgeFade = isMobile ? 1 : clamp((x + 0.9) / 0.7, 0, 1);
+      if (edgeFade <= 0.02) continue;
 
       const px = cx + x * radius;
       const py = cy - y * radius;
       const depth = (z + 1) * 0.5;
-      const dotSize = 0.8 + depth * 1.4;
-      const alpha = 0.14 + depth * 0.58;
+      const dotSize = 0.75 + depth * 1.1;
+      const alpha = (0.12 + depth * 0.42) * edgeFade;
 
-      if (x > 0.25 && y > -0.2) {
-        ctx.fillStyle = `rgba(255, 75, 43, ${alpha.toFixed(2)})`;
-      } else if (z > 0.55) {
-        ctx.fillStyle = `rgba(255, 197, 61, ${(alpha * 0.85).toFixed(2)})`;
+      if (z > 0.55) {
+        ctx.fillStyle = `rgba(216, 162, 74, ${(alpha * 0.85).toFixed(2)})`;
       } else {
         ctx.fillStyle = `rgba(244, 238, 228, ${alpha.toFixed(2)})`;
       }

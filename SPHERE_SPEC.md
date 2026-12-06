@@ -6,7 +6,8 @@ A tasteful, high-quality 3D particle sphere that feels alive: it breathes at res
 ## Geometry
 - `THREE.Points` with a `BufferGeometry` of points on a **Fibonacci sphere** (even distribution), radius 1 (scaled by group).
 - Attributes: `position` (unit direction), `aSeed` (vec3 random 0–1, per point).
-- Counts: desktop 16,000 · tablet 10,000 · mobile 6,000 (choose by viewport + `deviceMemory`/`hardwareConcurrency` heuristics).
+- Counts: desktop 16,000 · tablet 10,000 · mobile (`<= 860px`) 5,000.
+- Rest vs interaction: calm at rest (warm off-white to dim sun, lower alpha/size, soft left-edge fade on desktop); vermilion energy appears on hover or click.
 
 ## Uniforms
 
@@ -27,10 +28,10 @@ A tasteful, high-quality 3D particle sphere that feels alive: it breathes at res
 - **Idle:** slow Y rotation (~0.05 rad/s), noise breathing (±6% radius), pointer parallax tilts the group up to ~10°.
 - **Hover (pointer over silhouette or within ~1.3× radius):** raycast pointer against an invisible sphere → `uMouse`. Points within an angular radius of `uMouse` are pushed outward along their normal, with a tangential swirl and brighter/larger size. Lerp `uHover` (≈0.08) so it eases in and springs back.
 - **Click / tap:** set `uShock = uTime`; an outward ring travels across the surface and decays in ~1.5 s.
-- **Scroll (hero → section 1):** ScrollTrigger scrubs `uDisperse` 0→1; sphere scales to ~0.6, drifts up-right and fades (`uOpacity` → 0) before the paper section is fully in view. Returns small in the Contact section as a bookend (`uDisperse` ≈ 0.2, low opacity).
+- **Scroll (hero → section 1):** ScrollTrigger scrubs `uDisperse` 0→1; sphere scales to ~0.6, drifts up-right and fades (`uOpacity` → 0) before the paper section is fully in view. Hero owns the sphere; do not mount or render it in Contact or other sections.
 - **Scroll velocity:** `uVelocity` adds a slight stretch/scale pulse.
-- **Touch:** drag over the sphere acts like hover; tap triggers the shockwave. Never block page scroll.
-- **Reduced motion:** no breathing, hover, shockwave or rotation. Render a static frame.
+- **Mobile (`<= 860px`):** stacked block (`~42svh`, `touch-action: pan-y` so scroll is never blocked), DPR cap 1.5, no hover distortion; gentle idle breathing + tap ripple; render only while visible.
+- **Static fallback:** used for `prefers-reduced-motion`, `navigator.deviceMemory <= 4`, `hardwareConcurrency <= 4`, data-saver on, WebGL failure/context lost, or measured FPS `< 30` for `2 s`.
 
 ## Shader sketch
 
