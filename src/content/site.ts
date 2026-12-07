@@ -1,3 +1,7 @@
+import { foundersData, type FounderProfile } from '../data/founders';
+
+export type { FounderProfile, FounderSocialLinks } from '../data/founders';
+
 export interface AccentHeadline {
   readonly before: string;
   readonly accent: string;
@@ -57,24 +61,7 @@ export interface WorkItem {
   readonly status: string;
 }
 
-export interface TeamMemberLinks {
-  readonly linkedin?: string;
-  readonly github?: string;
-  readonly email?: string;
-}
-
-export interface TeamMember {
-  readonly id: string;
-  readonly name: string;
-  readonly role: string;
-  readonly line: string;
-  readonly bio: string;
-  readonly tags: readonly string[];
-  readonly links: TeamMemberLinks;
-  readonly photo: string;
-  readonly initials: string;
-  readonly badge?: string;
-}
+export type TeamMember = FounderProfile;
 
 export interface HeroCallout {
   readonly id: 'build' | 'grow';
@@ -224,7 +211,7 @@ export interface SiteContent {
     readonly expandOn: 'click' | 'hover';
     readonly collapsedArrow: string;
     readonly expandedLabel: string;
-    readonly members: readonly TeamMember[];
+    readonly members: readonly FounderProfile[];
   };
   readonly contact: {
     readonly label: string;
@@ -636,52 +623,13 @@ export const siteContent: SiteContent = {
       after: ' always.',
     },
     intro:
-      'Meet the minds behind SARAS. Builders by passion, mentors by choice.',
-    placeholderNote:
-      'Placeholder profiles — real founder details will be added before launch.',
+      'Meet the minds behind SARAS. United by curiosity, driven by purpose, and committed to building technology that matters.',
     hintFine: 'Hover or tap a name to meet them',
     hintTouch: 'Tap a name to meet them',
     expandOn: 'click',
     collapsedArrow: '↗',
     expandedLabel: 'Meet the founder',
-    members: [
-      {
-        id: 'founder-1',
-        name: 'Founder name',
-        badge: 'Placeholder',
-        role: 'Role (Placeholder)',
-        line: 'One line about what they build or mentor (Placeholder).',
-        bio: 'Founder bio will be added once confirmed before launch (Placeholder).',
-        tags: ['Studio · Placeholder', 'Academy · Placeholder'],
-        links: {},
-        photo: '',
-        initials: 'P1',
-      },
-      {
-        id: 'founder-2',
-        name: 'Founder name',
-        badge: 'Placeholder',
-        role: 'Role (Placeholder)',
-        line: 'One line about what they build or mentor (Placeholder).',
-        bio: 'Founder bio will be added once confirmed before launch (Placeholder).',
-        tags: ['Engineering · Placeholder', 'Mentorship · Placeholder'],
-        links: {},
-        photo: '',
-        initials: 'P2',
-      },
-      {
-        id: 'founder-3',
-        name: 'Founder name',
-        badge: 'Placeholder',
-        role: 'Role (Placeholder)',
-        line: 'One line about what they build or mentor (Placeholder).',
-        bio: 'Founder bio will be added once confirmed before launch (Placeholder).',
-        tags: ['Design · Placeholder', 'Systems · Placeholder'],
-        links: {},
-        photo: '',
-        initials: 'P3',
-      },
-    ],
+    members: foundersData,
   },
   contact: {
     label: '07 / Get in touch',

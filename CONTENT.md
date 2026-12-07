@@ -75,10 +75,10 @@ Rows (all labelled `Concept`, "Case study — coming soon"):
 
 ## 6 · Team — `06 / The team`
 H2: **Developers first. *Mentors* always.**
-Intro: Meet the minds behind SARAS. Builders by passion, mentors by choice.
-Placeholder note: Placeholder profiles — real founder details will be added before launch.
-Accordion ×3 (`expandOn: 'click'`, first open by default; TODO owner confirmation of founders, roles, bios, tags, links and B&W photos — initials discs `P1`–`P3` shown until real photos are provided):
-- `Founder name` (`Placeholder`) · `Role (Placeholder)` · *One line about what they build or mentor (Placeholder).* · `Founder bio will be added once confirmed before launch (Placeholder).` · tags `Placeholder`
+Intro: Meet the minds behind SARAS. United by curiosity, driven by purpose, and committed to building technology that matters.
+Directory (`src/data/founders.ts`, all rows start collapsed with `Hover or tap a name to meet them` / `Tap a name to meet them` hint):
+- **Sagar Sonewane** — `Founder & CEO` · Short intro: `Building technology, empowering talent and driving innovation.` · Personal headline: *Driven by curiosity. Built on vision.* · Real bio, selected expertise tags, statement (`"Great software doesn't happen by accident—and neither do great developers."`), WebP portrait (`public/images/founders/sagar-sonewane.webp`), and verified links (`linkedin`, `github`, `portfolio`, `email`).
+- **Founders 2 & 3 (`Placeholder`)** — retained cleanly as labelled placeholders (`P2`, `P3`) until owner confirms co-founder profiles and portraits.
 
 ## 7 · Contact — `07 / Get in touch`
 H2: **Got an idea? *Say hi.***

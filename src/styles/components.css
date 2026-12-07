@@ -537,8 +537,7 @@
   color: var(--vermilion);
 }
 
-/* SplitText line & word reveal masks */
-.split-mask,
+/* SplitText word reveal masks */
 .tm-mask {
   display: inline-block;
   padding-block: 0.14em;
@@ -547,7 +546,6 @@
   margin-inline: -0.06em;
 }
 
-.split-mask.is-open,
 .tm-mask.is-open {
   overflow: visible !important;
 }

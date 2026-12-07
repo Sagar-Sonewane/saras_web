@@ -9,10 +9,14 @@ saras-site/
 ├─ public/
 │  ├─ favicon.svg  apple-touch-icon.png  og.jpg
 │  ├─ robots.txt   sitemap.xml
+│  └─ images/founders/           # founder portrait WebP files (e.g. sagar-sonewane.webp)
 ├─ src/
-│  ├─ main.ts                  # boot order, global init
+│  ├─ main.ts                    # boot order, global init
+│  ├─ data/
+│  │  └─ founders.ts             # centralized founder directory profiles & social links
 │  ├─ content/
-│  │  └─ site.ts               # ALL copy + config (mirrors CONTENT.md)
+│  │  ├─ site.ts                 # ALL copy + config (mirrors CONTENT.md; imports foundersData)
+│  │  └─ hydrate.ts              # hydrates DOM & mounts reusable section components
 │  ├─ styles/
 │  │  ├─ tokens.css            # colours, type scale, spacing, easing
 │  │  ├─ base.css              # reset, typography, focus, selection
@@ -33,14 +37,13 @@ saras-site/
 │  │     ├─ sphere.vert
 │  │     └─ sphere.frag
 │  ├─ components/
-│  │  ├─ nav.ts  copyEmail.ts  magnetic.ts  splitReveal.ts  preloader.ts
+│  │  ├─ nav.ts  copyEmail.ts  magnetic.ts  preloader.ts
 │  │  ├─ form.ts               # validation + submit + success state
+│  │  ├─ team/                 # FounderPortrait, FounderSocials, FounderDetails, FounderRow, TeamSection
 │  │  └─ demos/
 │  │     ├─ typingBrowser.ts  phone.ts  chat.ts
 │  │     ├─ checklist.ts  codeReview.ts  certificate.ts
-│  ├─ sections/
-│  │  ├─ hero.ts  services.ts  process.ts  academy.ts
-│  │  ├─ work.ts  team.ts  contact.ts
+│  ├─ sections/                # hero, audience, services, process, belief, academy, work, team (delegates to components/team/TeamSection), contact, footer
 │  └─ utils/
 │     └─ math.ts  dom.ts
 ├─ .env.example  .gitignore

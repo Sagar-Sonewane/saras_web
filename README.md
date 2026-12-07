@@ -22,7 +22,7 @@ Built with vanilla TypeScript, Vite, Three.js, GSAP (`ScrollTrigger`, `SplitText
   - **03 / Our belief**: Ink-theme manifesto statement with one-shot timed word reveal and mono vermilion `"Built with purpose."` sign-off.
   - **04 / SARAS Academy**: Timed intro reveal, mentor code-review typewriter diff (`Sample`), 11 domain tags (with odometer on `"11"`), 10-step programme flow, tilting completion certificate card, `"What you get"` list, honest-terms statement, optional `nextIntake`, and `"Apply to the Academy →"` CTA.
   - **05 / In the lab**: Labelled `Concept` rows (`Case study — coming soon`).
-  - **06 / The team**: Shared-element GSAP `Flip` accordion ([`src/sections/team.ts`](src/sections/team.ts)) starting with all rows collapsed, `200ms` real-pointer hover intent on desktop + click-pin toggle, keyboard (`Enter`/`Space`) support, responsive mobile photo-top stack, and `Placeholder` initials-disc profiles until confirmed.
+  - **06 / The team**: Modular editorial founder directory ([`src/data/founders.ts`](src/data/founders.ts), [`src/components/team/`](src/components/team/TeamSection.ts), [`src/sections/team.ts`](src/sections/team.ts)) with continuous GSAP `Flip` shared-element photo (`64px` grayscale circle → `280×350px` `4:5` full-color portrait, `scale: false`, automatic initials fallback) and name scale/move transitions, `120ms` hover intent + click-pin toggle, `180ms`-delayed editorial bio/tags/socials reveal, keyboard (`Enter`/`Space`) support, mobile stacked layout, live Founder 1 profile (`Sagar Sonewane` + verified links), and labelled `Placeholder` slots 2–3 until confirmed.
   - **07 / Get in touch**: URL hash intent routing (`#contact?intent=project|academy|other`) syncing sub-line copy and accessible custom listbox dropdown ([`src/components/dropdown.ts`](src/components/dropdown.ts)) with dark native `<select>` fallback on `pointer: coarse`, `"What happens next"` steps, honeypot field, and hidden placeholder email.
   - **Footer**: Ink sheet (`32px` top radius), `"Built with purpose."` label, muted `1.1rem` descriptor, top-right `↗` CTA (`/#contact?intent=project`), `EXPLORE` / `CONNECT` / `INFORMATION` columns with root-relative links (shared across legal pages) and disabled social placeholders (`scripts/check-placeholders.mjs`), container-query-fitted `SARAS` + `--vermilion` dot wordmark, and `BACK TO TOP ↑`.
 
@@ -60,10 +60,13 @@ saras-site/
 │  ├─ apple-touch-icon.png     # 180×180 touch icon
 │  ├─ og.jpg                   # 1200×630 Open Graph image
 │  ├─ robots.txt
-│  └─ sitemap.xml
+│  ├─ sitemap.xml
+│  └─ images/founders/         # Founder portrait WebP assets (e.g. sagar-sonewane.webp)
 └─ src/
    ├─ main.ts                  # Boot sequence, dynamic WebGL import, cleanup
    ├─ legal.ts                 # Shared styles, fonts & non-animated footer handlers for legal pages
+   ├─ data/
+   │  └─ founders.ts           # Founder directory schema & profiles (Sagar Sonewane + placeholders)
    ├─ content/
    │  ├─ site.ts               # Single source of truth for all site copy & config
    │  └─ hydrate.ts            # Hydrates DOM from site.ts
@@ -86,11 +89,17 @@ saras-site/
    ├─ components/
    │  ├─ motionConfig.ts       # Centralized MOTION_INTENSITY & effect timing constants
    │  ├─ textMotion.ts         # Declarative data-fx text animation engine
-   │  ├─ copyEmail.ts  dropdown.ts  form.ts  magnetic.ts  nav.ts  preloader.ts  splitReveal.ts
+   │  ├─ team/                 # Modular FounderPortrait, FounderSocials, FounderDetails, FounderRow, TeamSection (GSAP Flip)
+   │  ├─ copyEmail.ts  dropdown.ts  form.ts  magnetic.ts  nav.ts  preloader.ts
    │  └─ demos/                # typingBrowser, phone, chat, checklist, codeReview, certificate
    ├─ sections/                # hero, audience, services, process, belief, academy, work, team, contact, footer
    └─ utils/                   # math.ts, dom.ts
 ```
+
+### Adding or Updating Founders
+
+1. Add a 4:5 portrait WebP file (e.g. `800x1000`) under `public/images/founders/<slug>.webp`.
+2. Add or update an entry in [`src/data/founders.ts`](src/data/founders.ts) following `FounderProfile` (`image`, `imageAlt`, `initials` fallback, `shortBio`, `headline`, `bio`, `expertise`, `founderStatement`, `socialLinks`). Leaving `image` empty or missing automatically renders the neutral initials disc.
 
 ---
 
@@ -158,7 +167,7 @@ Project specifications and checklists live alongside the codebase:
 
 Phases **1–4** (foundation, hero + particle sphere, all pitch-flow sections, text motion system, Team Flip accordion, Footer, SEO/legal pages, and responsive/accessibility QA) are built. Before public launch (**Phase 5**):
 
-- Replace placeholder founder profiles/photos, email (`hello@example.com`), social URLs (`footer.social`), and `SARAS` logo mark in [`src/content/site.ts`](src/content/site.ts) and `.env`.
+- Confirm co-founder profiles/photos (rows 2–3 in [`src/data/founders.ts`](src/data/founders.ts)), email (`hello@example.com`), social URLs (`footer.social`), and `SARAS` logo mark in [`src/content/site.ts`](src/content/site.ts) and `.env`.
 - Update production domain URLs in [`public/robots.txt`](public/robots.txt) and [`public/sitemap.xml`](public/sitemap.xml).
 - Connect a live `VITE_FORM_ENDPOINT` (Formspree or Web3Forms) and test form submission.
 - Have a lawyer review and finalise [`privacy.html`](privacy.html) and [`terms.html`](terms.html).

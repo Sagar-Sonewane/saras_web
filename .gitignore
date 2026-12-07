@@ -53,3 +53,11 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# Local raw media, verification scripts & backups
+sagar profile.png
+raw-assets/
+*.raw.*
+*.bak
+*.orig
+verify-*.mjs
