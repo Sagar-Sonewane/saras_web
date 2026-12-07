@@ -23,6 +23,7 @@ Build a professional, handcrafted, hero-centric company website. It must **not**
 - Small modules, one responsibility each (see `ARCHITECTURE.md`).
 - CSS custom properties from `tokens.css` only; no magic colours or font sizes in components.
 - Theme variables only (`[data-theme="ink|paper"]`); never hard-code colours or tween `color` inline.
+- Text effects only through `textMotion.ts` using `data-fx` attributes; never tween colour.
 - Prettier defaults + single quotes. Descriptive names. Comments explain *why*, not *what*.
 - Commit messages: `feat(hero): ...`, `fix(sphere): ...`, `chore: ...`.
 

@@ -196,7 +196,16 @@ export function createSphereScene(
         lowFpsSeconds = 0;
       }
 
-      sphere.update(dtSeconds, pointer, camera, scrollVelocity);
+      const rect = canvas.getBoundingClientRect();
+      const cw = Math.max(1, rect.width);
+      const ch = Math.max(1, rect.height);
+      const localPointer: PointerState = {
+        ...pointer,
+        ndcX: ((pointer.x - rect.left) / cw) * 2 - 1,
+        ndcY: -((pointer.y - rect.top) / ch) * 2 + 1,
+      };
+
+      sphere.update(dtSeconds, localPointer, camera, scrollVelocity);
       renderer.render(scene, camera);
     },
     triggerShockwave(ndcX: number, ndcY: number): void {

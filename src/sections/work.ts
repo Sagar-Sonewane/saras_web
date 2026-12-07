@@ -1,9 +1,32 @@
-import { qs, qsa } from '../utils/dom';
+import type { SiteContent } from '../content/site';
+import { findElByCopy, qs, qsa } from '../utils/dom';
+
+export interface WorkContext {
+  content: SiteContent;
+}
 
 let cleanupFn: (() => void) | null = null;
 
-export function init(): void {
+export function init(ctx: WorkContext): void {
   destroy();
+
+  const section = qs<HTMLElement>('#work');
+  if (section) {
+    const label = findElByCopy<HTMLElement>(
+      section,
+      '.section-label',
+      ctx.content.work.label,
+    );
+    if (label) label.dataset.fx = 'scramble';
+
+    const { before, accent, after } = ctx.content.work.headline;
+    const h2 = findElByCopy<HTMLElement>(
+      section,
+      'h2',
+      `${before}${accent}${after}`,
+    );
+    if (h2) h2.dataset.fx = 'mask';
+  }
 
   const list = qs<HTMLElement>('[data-mount="work-list"]');
   if (!list) return;

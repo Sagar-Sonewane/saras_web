@@ -30,7 +30,12 @@ A tasteful, high-quality 3D particle sphere that feels alive: it breathes at res
 - **Click / tap:** set `uShock = uTime`; an outward ring travels across the surface and decays in ~1.5 s.
 - **Scroll (hero → section 1):** ScrollTrigger scrubs `uDisperse` 0→1; sphere scales to ~0.6, drifts up-right and fades (`uOpacity` → 0) before the paper section is fully in view. Hero owns the sphere; do not mount or render it in Contact or other sections.
 - **Scroll velocity:** `uVelocity` adds a slight stretch/scale pulse.
-- **Mobile (`<= 860px`):** stacked block (`~42svh`, `touch-action: pan-y` so scroll is never blocked), DPR cap 1.5, no hover distortion; gentle idle breathing + tap ripple; render only while visible.
+- **Mobile (`<= 860px`):** sphere container stacks above copy (`order: -1`, `clamp(220px, 38svh, 360px)`, tightening to `clamp(175px, 26svh, 250px)` at `<= 600px`; `touch-action: pan-y` so scroll is never blocked), DPR cap 1.5, canvas-local pointer normalization with tap ripple; desktop callouts and cursor hint are hidden (`display: none`); renders only while visible.
+- **Hero callouts & cursor hint (desktop `> 860px`):** an absolutely positioned SVG/HTML overlay inside `.hero-sphere-box` (decoupled from canvas aspect/raycasting) renders two real `<a>` callouts:
+  - `01 / BUILD` → `#services` (node dot near `72% x / 14% y`, leader line up-right + horizontal `60px`)
+  - `02 / GROW` → `#academy` (node dot near `14% x / 82% y`, leader line down-left + horizontal left)
+  - Callouts fade in `0.4s` after the sphere intro (`0.1s` stagger), and brighten on pointer proximity (`distance <= 130px` or direct focus/hover).
+  - Mono `"Move to interact"` hint beneath the sphere fades out on first pointer/touch interaction on the sphere/hero or automatically after `8s` (hidden `<= 860px` and under reduced motion).
 - **Static fallback:** used for `prefers-reduced-motion`, `navigator.deviceMemory <= 4`, `hardwareConcurrency <= 4`, data-saver on, WebGL failure/context lost, or measured FPS `< 30` for `2 s`.
 
 ## Shader sketch

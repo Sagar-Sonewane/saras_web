@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SiteContent } from '../content/site';
 import type { DeviceInfo } from '../core/device';
 import { createChecklistDemo } from '../components/demos/checklist';
-import { qs, qsa } from '../utils/dom';
+import { findElByCopy, qs, qsa } from '../utils/dom';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,6 +18,22 @@ export function init(ctx: ProcessContext): void {
   destroy();
 
   const section = qs<HTMLElement>('#process');
+  if (section) {
+    const label = findElByCopy<HTMLElement>(
+      section,
+      '.section-label',
+      ctx.content.process.label,
+    );
+    if (label) label.dataset.fx = 'scramble';
+
+    const { before, accent, after } = ctx.content.process.headline;
+    const h2 = findElByCopy<HTMLElement>(
+      section,
+      'h2',
+      `${before}${accent}${after}`,
+    );
+    if (h2) h2.dataset.fx = 'mask';
+  }
   const track = qs<HTMLElement>(
     '[data-mount="process-track"]',
     section ?? document,

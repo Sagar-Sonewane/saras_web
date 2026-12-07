@@ -77,8 +77,14 @@
   transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.btn:hover .btn__arrow {
+.btn:hover .btn__arrow,
+.hero-link:hover .btn__arrow {
   transform: translateX(4px);
+}
+
+.btn:hover .btn__arrow--diag,
+.hero-link:hover .btn__arrow--diag {
+  transform: translate(3px, -3px);
 }
 
 /* Rows & tags */
@@ -531,16 +537,143 @@
   color: var(--vermilion);
 }
 
-/* SplitText line reveal masks */
-.split-mask {
+/* SplitText line & word reveal masks */
+.split-mask,
+.tm-mask {
+  display: inline-block;
   padding-block: 0.14em;
   margin-block: -0.14em;
   padding-inline: 0.06em;
   margin-inline: -0.06em;
 }
 
-.split-mask.is-open {
+.split-mask.is-open,
+.tm-mask.is-open {
   overflow: visible !important;
+}
+
+.tm-word {
+  display: inline-block;
+}
+
+/* Text motion helpers */
+.tm-scram-char {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
+.tm-reveal-word {
+  display: inline-block;
+}
+
+.tm-type-host {
+  position: relative;
+}
+
+.tm-type-word {
+  display: inline;
+  white-space: nowrap;
+}
+
+.tm-type-char {
+  display: inline-block;
+}
+
+.tm-type-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1.15em;
+  background-color: var(--vermilion);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tm-odo {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-odo-col {
+  display: inline-block;
+  overflow: hidden;
+  width: 1ch;
+  height: 1.2em;
+  line-height: 1.2;
+  vertical-align: middle;
+  text-align: center;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    currentColor 18%,
+    currentColor 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    currentColor 18%,
+    currentColor 82%,
+    transparent 100%
+  );
+}
+
+.tm-odo-reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.tm-odo-digit {
+  display: block;
+  width: 1ch;
+  height: 1.25em;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.tm-squiggle-host {
+  position: relative;
+}
+
+.tm-squiggle {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.08em);
+  width: 100%;
+  height: 0.24em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tm-squiggle path {
+  stroke: var(--vermilion);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tm-roll {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+  vertical-align: middle;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+.tm-roll__item {
+  grid-area: 1 / 1;
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform, opacity;
 }
 
 /* Preloader */

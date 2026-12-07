@@ -17,6 +17,7 @@ dist-ssr
 .env.*
 !.env.example
 *.local
+.env.*.local
 
 # Logs
 logs
@@ -31,10 +32,14 @@ coverage
 playwright-report
 test-results
 qa-shots
+screenshots
+scratch
 .tmp
 tmp
 .lighthouseci
 *.lighthouseci
+.npm
+.turbo
 
 # OS & editor files
 .DS_Store

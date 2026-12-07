@@ -4,11 +4,12 @@ import { qsa, qs } from '../utils/dom';
 
 gsap.registerPlugin(ScrollTrigger);
 
-let triggers: ScrollTrigger[] = [];
+let cleanupFn: (() => void) | null = null;
 
 /**
  * Sync the fixed navigation bar theme to whichever [data-theme] section sits under it.
- * Sections own their own background and text tokens via CSS [data-theme].
+ * Evaluates live bounding rects on scroll and ScrollTrigger refresh so dynamic height changes
+ * (e.g. Team accordion Flip or resize) never cause stale theme state.
  */
 export function init(): void {
   destroy();
@@ -17,30 +18,44 @@ export function init(): void {
   const sections = qsa<HTMLElement>('main > section[data-theme]');
   if (!header || sections.length === 0) return;
 
-  const firstTheme = sections[0].dataset.theme;
-  if (firstTheme) {
-    header.dataset.theme = firstTheme;
-  }
-
-  sections.forEach((section) => {
-    const theme = section.dataset.theme;
-    if (!theme) return;
-
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top 40px',
-      end: 'bottom 40px',
-      onToggle: (self) => {
-        if (self.isActive) {
+  const syncHeaderTheme = (): void => {
+    const probeY = 40;
+    for (let i = sections.length - 1; i >= 0; i -= 1) {
+      const section = sections[i];
+      const theme = section.dataset.theme;
+      if (!theme) continue;
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        if (header.dataset.theme !== theme) {
           header.dataset.theme = theme;
         }
-      },
+        return;
+      }
+    }
+  };
+
+  syncHeaderTheme();
+
+  let rafPending = false;
+  const onScroll = (): void => {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(() => {
+      rafPending = false;
+      syncHeaderTheme();
     });
-    triggers.push(trigger);
-  });
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  ScrollTrigger.addEventListener('refresh', syncHeaderTheme);
+
+  cleanupFn = () => {
+    window.removeEventListener('scroll', onScroll);
+    ScrollTrigger.removeEventListener('refresh', syncHeaderTheme);
+  };
 }
 
 export function destroy(): void {
-  triggers.forEach((t) => t.kill());
-  triggers = [];
+  cleanupFn?.();
+  cleanupFn = null;
 }

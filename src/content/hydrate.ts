@@ -30,12 +30,23 @@ function renderAccentHeadline(
   }
 }
 
-function renderHeroHeadline(
-  el: Element | null,
-  headline: AccentHeadline,
-): void {
+function parseStarHeadline(raw: string): AccentHeadline {
+  const match = raw.match(/^(.*?)\*([^*]+)\*(.*)$/);
+  if (!match) {
+    return { before: raw, accent: '', after: '' };
+  }
+  return {
+    before: match[1] ?? '',
+    accent: match[2] ?? '',
+    after: match[3] ?? '',
+  };
+}
+
+function renderHeroHeadline(el: Element | null, rawHeadline: string): void {
   if (!el) return;
   el.textContent = '';
+
+  const headline = parseStarHeadline(rawHeadline);
 
   // Manual 3-line desktop cadence: "We build software" / "that *works*, and" / "developers who can."
   const splitPhrase = 'software ';
@@ -62,9 +73,12 @@ function renderHeroHeadline(
     const l2 = document.createElement('span');
     l2.className = 'hero-line';
     l2.append(document.createTextNode(line2Prefix));
-    const em = document.createElement('em');
-    em.textContent = headline.accent;
-    l2.append(em, document.createTextNode(line2Suffix));
+    if (headline.accent) {
+      const em = document.createElement('em');
+      em.textContent = headline.accent;
+      l2.append(em);
+    }
+    l2.append(document.createTextNode(line2Suffix));
 
     const l3 = document.createElement('span');
     l3.className = 'hero-line';
@@ -80,54 +94,33 @@ function renderHeroHeadline(
     return;
   }
 
+  if (!headline.accent) {
+    el.textContent = rawHeadline;
+    return;
+  }
+
   renderAccentHeadline(el, headline);
 }
 function renderButtonLabel(el: Element, label: string): void {
   el.textContent = '';
   const trimmed = label.trimEnd();
-  if (trimmed.endsWith('→')) {
+  const trailing = trimmed.endsWith('→')
+    ? '→'
+    : trimmed.endsWith('↗')
+      ? '↗'
+      : '';
+  if (trailing) {
     const textPart = trimmed.slice(0, -1).trimEnd();
     el.append(document.createTextNode(`${textPart} `));
     const arrow = document.createElement('span');
-    arrow.className = 'btn__arrow';
+    arrow.className =
+      trailing === '↗' ? 'btn__arrow btn__arrow--diag' : 'btn__arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '→';
+    arrow.textContent = trailing;
     el.append(arrow);
   } else {
     el.textContent = label;
   }
-}
-
-function renderMarqueeGroup(
-  items: readonly string[],
-  isClone: boolean,
-): HTMLUListElement {
-  const group = document.createElement('ul');
-  group.className = isClone
-    ? 'marquee__group marquee__group--clone'
-    : 'marquee__group';
-  group.dataset.mount = isClone ? 'hero-marquee-clone' : 'hero-marquee-group';
-  if (isClone) {
-    group.setAttribute('aria-hidden', 'true');
-  }
-
-  items.forEach((label) => {
-    const li = document.createElement('li');
-    li.className = 'marquee__item';
-
-    const text = document.createElement('span');
-    text.textContent = label;
-
-    const sep = document.createElement('span');
-    sep.className = 'marquee__sep';
-    sep.setAttribute('aria-hidden', 'true');
-    sep.textContent = '✦';
-
-    li.append(text, sep);
-    group.append(li);
-  });
-
-  return group;
 }
 
 export function hydrateSiteContent(content: SiteContent): void {
@@ -170,6 +163,12 @@ export function hydrateSiteContent(content: SiteContent): void {
   };
   populateNavLinks(document.querySelector('[data-mount="nav-links"]'));
   populateNavLinks(document.querySelector('[data-mount="mobile-nav-links"]'));
+  document
+    .querySelectorAll<HTMLAnchorElement>('[data-mount="nav-cta"]')
+    .forEach((ctaEl) => {
+      ctaEl.href = content.nav.cta.href;
+      renderButtonLabel(ctaEl, content.nav.cta.label);
+    });
 
   // Hero
   renderHeroHeadline(
@@ -190,17 +189,66 @@ export function hydrateSiteContent(content: SiteContent): void {
     heroSecondary.href = content.hero.secondaryCta.href;
     renderButtonLabel(heroSecondary, content.hero.secondaryCta.label);
   }
-  const heroMarquee = document.querySelector('[data-mount="hero-marquee"]');
-  if (heroMarquee) {
-    heroMarquee.textContent = '';
-    const track = document.createElement('div');
-    track.className = 'marquee__track';
-    track.dataset.mount = 'hero-marquee-track';
-    track.append(
-      renderMarqueeGroup(content.hero.marquee, false),
-      renderMarqueeGroup(content.hero.marquee, true),
+  for (const callout of content.hero.callouts) {
+    const el = document.querySelector<HTMLAnchorElement>(
+      `[data-mount="hero-callout-${callout.id}"]`,
     );
-    heroMarquee.append(track);
+    if (!el) continue;
+    el.href = callout.href;
+    const labelEl = el.querySelector<HTMLElement>('.hero-callout__label');
+    if (labelEl) {
+      labelEl.textContent = callout.label;
+    }
+  }
+  const infoLoc = document.querySelector('[data-mount="hero-info-location"]');
+  if (infoLoc) infoLoc.textContent = content.hero.infoBar.location;
+  const infoDot = document.querySelector(
+    '[data-mount="hero-availability-dot"]',
+  );
+  if (infoDot) {
+    infoDot.classList.toggle('is-available', content.availability);
+    infoDot.classList.toggle('is-unavailable', !content.availability);
+  }
+  const infoStatus = document.querySelector(
+    '[data-mount="hero-availability-text"]',
+  );
+  if (infoStatus) {
+    infoStatus.textContent = content.availability
+      ? content.hero.infoBar.available
+      : content.hero.infoBar.unavailable;
+  }
+  const infoScroll = document.querySelector('[data-mount="hero-info-scroll"]');
+  if (infoScroll) infoScroll.textContent = content.hero.infoBar.scrollHint;
+
+  // Audience split (Start here)
+  const audienceList = document.querySelector('[data-mount="audience-list"]');
+  if (audienceList) {
+    audienceList.textContent = '';
+    for (const row of content.audience.rows) {
+      const li = document.createElement('li');
+      li.className = 'audience-row';
+
+      const a = document.createElement('a');
+      a.className = 'audience-row__link';
+      a.href = row.cta.href;
+      a.dataset.intentRow = row.id;
+
+      const label = document.createElement('span');
+      label.className = 'audience-row__label';
+      label.textContent = row.audience;
+
+      const sentence = document.createElement('span');
+      sentence.className = 'audience-row__sentence muted';
+      sentence.textContent = row.sentence;
+
+      const cta = document.createElement('span');
+      cta.className = 'audience-row__cta';
+      renderButtonLabel(cta, row.cta.label);
+
+      a.append(label, sentence, cta);
+      li.append(a);
+      audienceList.append(li);
+    }
   }
 
   // Services (hover rows with live demo slot)
@@ -342,6 +390,31 @@ export function hydrateSiteContent(content: SiteContent): void {
       certEl.append(row);
     }
   }
+  const academyWhatEl = document.querySelector(
+    '[data-mount="academy-what-you-get"]',
+  );
+  if (academyWhatEl) {
+    academyWhatEl.textContent = '';
+    for (const item of content.academy.whatYouGet.items) {
+      const li = document.createElement('li');
+      li.className = 'academy-what-item';
+      li.textContent = item;
+      academyWhatEl.append(li);
+    }
+  }
+  const academyNextIntake = document.querySelector<HTMLElement>(
+    '[data-mount="academy-next-intake"]',
+  );
+  if (academyNextIntake) {
+    const intake = content.academy.nextIntake?.trim();
+    if (intake) {
+      academyNextIntake.hidden = false;
+      academyNextIntake.textContent = `${content.academy.nextIntakeLabel}: ${intake}`;
+    } else {
+      academyNextIntake.hidden = true;
+      academyNextIntake.textContent = '';
+    }
+  }
   const academyCta = document.querySelector<HTMLAnchorElement>(
     '[data-mount="academy-cta"]',
   );
@@ -396,42 +469,270 @@ export function hydrateSiteContent(content: SiteContent): void {
     document.querySelector('[data-mount="team-headline"]'),
     content.team.headline,
   );
+  const teamNoteEl = document.querySelector<HTMLElement>(
+    '[data-mount="team-placeholder-note"]',
+  );
+  if (teamNoteEl) {
+    const note = content.team.placeholderNote?.trim();
+    if (note) {
+      teamNoteEl.hidden = false;
+      teamNoteEl.textContent = note;
+    } else {
+      teamNoteEl.hidden = true;
+      teamNoteEl.textContent = '';
+    }
+  }
+
+  const teamHintEl = document.querySelector<HTMLElement>(
+    '[data-mount="team-hint"]',
+  );
+  if (teamHintEl) {
+    const isFine = window.matchMedia('(pointer: fine)').matches;
+    teamHintEl.textContent = isFine
+      ? content.team.hintFine
+      : content.team.hintTouch;
+  }
+
+  const createSocialIconSvg = (
+    kind: 'linkedin' | 'github' | 'email',
+  ): SVGElement => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    if (kind === 'linkedin') {
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', '3');
+      rect.setAttribute('y', '3');
+      rect.setAttribute('width', '14');
+      rect.setAttribute('height', '14');
+      rect.setAttribute('rx', '2.5');
+      const p1 = document.createElementNS(ns, 'path');
+      p1.setAttribute(
+        'd',
+        'M6.5 9v4.5M6.5 6.5v.01M10 13.5V9m0 1.5a2 2 0 0 1 4 0v3',
+      );
+      svg.append(rect, p1);
+    } else if (kind === 'github') {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute(
+        'd',
+        'M8 16.5v-2.2a2.6 2.6 0 0 0-.7-2c2.3-.25 4.7-1.1 4.7-5a3.9 3.9 0 0 0-1-2.7 3.6 3.6 0 0 0-.1-2.6s-.85-.27-2.8 1a9.6 9.6 0 0 0-5 0c-1.95-1.27-2.8-1-2.8-1a3.6 3.6 0 0 0-.1 2.6 3.9 3.9 0 0 0-1 2.7c0 3.9 2.4 4.75 4.7 5a2.6 2.6 0 0 0-.7 2v2.2',
+      );
+      path.setAttribute('transform', 'translate(4.5 1.5)');
+      svg.append(path);
+    } else {
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', '2.5');
+      rect.setAttribute('y', '4.5');
+      rect.setAttribute('width', '15');
+      rect.setAttribute('height', '11');
+      rect.setAttribute('rx', '2');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M3.5 5.5 10 10.5l6.5-5');
+      svg.append(rect, path);
+    }
+
+    return svg;
+  };
+
   const teamList = document.querySelector('[data-mount="team-list"]');
   if (teamList) {
     teamList.textContent = '';
-    for (const member of content.team.members) {
+    content.team.members.forEach((member) => {
+      const isOpen = false;
+      const triggerId = `team-trigger-${member.id}`;
+      const panelId = `team-panel-${member.id}`;
+
       const li = document.createElement('li');
-      li.className = 'row-item team-row';
+      li.className = 'team-item';
+      li.dataset.teamItem = '';
+      li.dataset.memberId = member.id;
 
-      const disc = document.createElement('span');
-      disc.className = 'team-row__disc';
-      disc.setAttribute('aria-hidden', 'true');
-      disc.textContent = member.initials;
+      // Single shared photo/initials wrapper animated by GSAP Flip
+      const media = document.createElement('div');
+      media.className = 'team-media';
+      media.dataset.teamMedia = '';
 
-      const heading = document.createElement('div');
-      heading.className = 'team-row__heading';
+      if (member.photo) {
+        const img = document.createElement('img');
+        img.className = 'team-media__img';
+        img.src = member.photo;
+        img.alt = member.name;
+        img.width = 800;
+        img.height = 800;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        media.append(img);
+      } else {
+        const disc = document.createElement('span');
+        disc.className = 'team-media__disc';
+        disc.setAttribute('aria-hidden', 'true');
+        disc.textContent = member.initials;
+        media.append(disc);
+      }
 
-      const name = document.createElement('h3');
-      name.className = 'team-row__name';
-      name.textContent = member.name;
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = triggerId;
+      trigger.className = 'team-trigger';
+      trigger.setAttribute('aria-expanded', String(isOpen));
+      trigger.setAttribute('aria-controls', panelId);
 
-      const badge = document.createElement('span');
-      badge.className = 'tag team-row__badge';
-      badge.textContent = member.badge;
+      const bar = document.createElement('span');
+      bar.className = 'team-trigger__bar';
 
-      heading.append(name, badge);
+      const collapsedHead = document.createElement('span');
+      collapsedHead.className = 'team-collapsed-head';
 
-      const role = document.createElement('p');
-      role.className = 'tag team-row__role';
-      role.textContent = member.role;
+      const collapsedTitle = document.createElement('span');
+      collapsedTitle.className = 'team-collapsed-title';
 
-      const note = document.createElement('p');
-      note.className = 'muted team-row__note';
-      note.textContent = member.note;
+      const collapsedName = document.createElement('span');
+      collapsedName.className = 'team-collapsed-name';
+      collapsedName.textContent = member.name;
+      collapsedTitle.append(collapsedName);
 
-      li.append(disc, heading, role, note);
+      if (member.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'tag team-badge';
+        badge.textContent = member.badge;
+        collapsedTitle.append(badge);
+      }
+
+      const collapsedRole = document.createElement('span');
+      collapsedRole.className = 'muted team-collapsed-role';
+      collapsedRole.textContent = member.role;
+
+      collapsedHead.append(collapsedTitle, collapsedRole);
+
+      const expandedKicker = document.createElement('span');
+      expandedKicker.className = 'team-expanded-kicker';
+      expandedKicker.setAttribute('aria-hidden', 'true');
+      expandedKicker.textContent = content.team.expandedLabel;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'team-trigger__arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = content.team.collapsedArrow;
+
+      bar.append(collapsedHead, expandedKicker, arrow);
+      trigger.append(bar);
+
+      const panel = document.createElement('div');
+      panel.id = panelId;
+      panel.className = 'team-panel';
+      panel.setAttribute('role', 'region');
+      panel.setAttribute('aria-labelledby', triggerId);
+      panel.hidden = !isOpen;
+
+      const expandedHead = document.createElement('div');
+      expandedHead.className = 'team-expanded-head';
+
+      const expandedName = document.createElement('h3');
+      expandedName.className = 'team-expanded-name';
+      expandedName.textContent = member.name;
+      if (member.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'tag team-badge';
+        badge.textContent = member.badge;
+        expandedName.append(document.createTextNode(' '), badge);
+      }
+
+      const expandedRole = document.createElement('p');
+      expandedRole.className = 'muted team-expanded-role';
+      expandedRole.textContent = member.role;
+
+      expandedHead.append(expandedName, expandedRole);
+
+      const details = document.createElement('div');
+      details.className = 'team-details';
+
+      const line = document.createElement('p');
+      line.className = 'team-line';
+      const em = document.createElement('em');
+      em.textContent = member.line;
+      line.append(em);
+      details.append(line);
+
+      const bio = document.createElement('p');
+      bio.className = 'muted team-bio';
+      bio.textContent = member.bio;
+      details.append(bio);
+
+      if (member.tags.length > 0) {
+        const tagsList = document.createElement('ul');
+        tagsList.className = 'tag-list team-tags';
+        for (const tagText of member.tags) {
+          const tagLi = document.createElement('li');
+          tagLi.className = 'tag';
+          tagLi.textContent = tagText;
+          tagsList.append(tagLi);
+        }
+        details.append(tagsList);
+      }
+
+      const linkEntries: Array<{
+        kind: 'linkedin' | 'github' | 'email';
+        href: string;
+        label: string;
+      }> = [];
+      if (member.links.linkedin) {
+        linkEntries.push({
+          kind: 'linkedin',
+          href: member.links.linkedin,
+          label: `${member.name} on LinkedIn`,
+        });
+      }
+      if (member.links.github) {
+        linkEntries.push({
+          kind: 'github',
+          href: member.links.github,
+          label: `${member.name} on GitHub`,
+        });
+      }
+      if (member.links.email) {
+        linkEntries.push({
+          kind: 'email',
+          href: member.links.email.startsWith('mailto:')
+            ? member.links.email
+            : `mailto:${member.links.email}`,
+          label: `Email ${member.name}`,
+        });
+      }
+
+      if (linkEntries.length > 0) {
+        const linksList = document.createElement('ul');
+        linksList.className = 'team-links';
+        for (const item of linkEntries) {
+          const linkLi = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'team-link';
+          a.href = item.href;
+          a.setAttribute('aria-label', item.label);
+          if (item.kind !== 'email') {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.append(createSocialIconSvg(item.kind));
+          linkLi.append(a);
+          linksList.append(linkLi);
+        }
+        details.append(linksList);
+      }
+
+      panel.append(expandedHead, details);
+      li.append(media, trigger, panel);
       teamList.append(li);
-    }
+    });
   }
 
   // Contact
@@ -480,17 +781,116 @@ export function hydrateSiteContent(content: SiteContent): void {
     }
   }
 
+  const nextStepsEl = document.querySelector(
+    '[data-mount="contact-next-steps"]',
+  );
+  if (nextStepsEl) {
+    nextStepsEl.textContent = '';
+    content.contact.nextSteps.items.forEach((step, idx) => {
+      const li = document.createElement('li');
+      li.className = 'contact-next__item';
+
+      const num = document.createElement('span');
+      num.className = 'contact-next__num';
+      num.textContent = String(idx + 1).padStart(2, '0');
+
+      const text = document.createElement('span');
+      text.className = 'muted';
+      text.textContent = step;
+
+      li.append(num, text);
+      nextStepsEl.append(li);
+    });
+  }
+
   // Footer
-  const footerLinks = document.querySelector('[data-mount="footer-links"]');
-  if (footerLinks) {
-    footerLinks.textContent = '';
-    for (const link of content.footer.links) {
+  const footerAction = document.querySelector<HTMLAnchorElement>(
+    '[data-mount="footer-action"]',
+  );
+  if (footerAction) {
+    footerAction.href = content.footer.actionCta.href;
+    footerAction.setAttribute('aria-label', content.footer.actionCta.label);
+  }
+
+  const populateFooterList = (
+    container: Element | null,
+    items: readonly {
+      label: string;
+      href: string;
+      external?: boolean;
+      placeholder?: boolean;
+    }[],
+  ): void => {
+    if (!container) return;
+    container.textContent = '';
+    for (const link of items) {
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = link.href;
       a.textContent = link.label;
+      if (link.placeholder) {
+        a.href = '#';
+        a.setAttribute('aria-disabled', 'true');
+        a.dataset.placeholder = 'true';
+      } else {
+        a.href = link.href;
+        if (link.external) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+      }
       li.append(a);
-      footerLinks.append(li);
+      container.append(li);
     }
+  };
+
+  populateFooterList(
+    document.querySelector('[data-mount="footer-col-site"]'),
+    content.footer.columns.site.links,
+  );
+  populateFooterList(
+    document.querySelector('[data-mount="footer-col-legal"]'),
+    content.footer.columns.legal.links,
+  );
+  populateFooterList(
+    document.querySelector('[data-mount="footer-links"]'),
+    content.footer.links,
+  );
+
+  const socialCol = document.querySelector<HTMLElement>(
+    '[data-mount="footer-social-col"]',
+  );
+  const socialList = document.querySelector('[data-mount="footer-col-social"]');
+  const socialEntries = [
+    content.footer.social.linkedin,
+    content.footer.social.github,
+    content.footer.social.instagram,
+  ].map((entry) => {
+    const trimmed = entry.href.trim();
+    return {
+      label: entry.label,
+      href: trimmed || '#',
+      external: Boolean(trimmed),
+      placeholder: !trimmed,
+    };
+  });
+  if (socialList) {
+    populateFooterList(socialList, socialEntries);
+  }
+  if (socialCol) {
+    socialCol.hidden = false;
+  }
+
+  const footerTopBtn = document.querySelector<HTMLButtonElement>(
+    '[data-action="back-to-top"]',
+  );
+  if (footerTopBtn) {
+    renderButtonLabel(footerTopBtn, content.footer.backToTop);
+  }
+
+  const footerWordmarkText = document.querySelector<HTMLElement>(
+    '[data-mount="footer-wordmark-text"]',
+  );
+  if (footerWordmarkText) {
+    footerWordmarkText.textContent = content.global.wordmark;
   }
 }

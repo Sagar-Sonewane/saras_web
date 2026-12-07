@@ -16,9 +16,6 @@ export function initCodeReviewDemo(
   const diffHost = container.querySelector<HTMLElement>(
     '[data-mount="academy-diff"]',
   );
-  const commentCard = container.querySelector<HTMLElement>(
-    '[data-mount="academy-comment"]',
-  );
   if (!diffHost) {
     return { destroy: () => {} };
   }
@@ -54,9 +51,6 @@ export function initCodeReviewDemo(
   }
 
   gsap.set(addedLines, { opacity: 0, x: -8 });
-  if (commentCard) {
-    gsap.set(commentCard, { opacity: 0, y: 10 });
-  }
 
   const tl = gsap.timeline({ paused: true });
   tl.to(addedLines, {
@@ -67,19 +61,6 @@ export function initCodeReviewDemo(
     ease: 'power3.out',
     clearProps: 'opacity,transform',
   });
-  if (commentCard) {
-    tl.to(
-      commentCard,
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        clearProps: 'opacity,transform',
-      },
-      '-=0.25',
-    );
-  }
 
   let played = false;
   const play = (): void => {

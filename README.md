@@ -2,24 +2,29 @@
 
 > Engineering Ideas. Empowering Businesses.
 
-Company website for **SARAS Technologies** — a web, mobile, and AI software studio with a mentorship-led internship academy (**SARAS Academy**), based in Nagpur, Maharashtra, India.
+Company website for **SARAS Technologies** — an independent web, mobile, and AI technology studio with a mentorship-led internship academy (**SARAS Academy**), based in Nagpur, Maharashtra, India.
 
-Built with vanilla TypeScript, Vite, Three.js, GSAP, and Lenis.
+Built with vanilla TypeScript, Vite, Three.js, GSAP (`ScrollTrigger`, `SplitText`, `Flip`), and Lenis.
 
 ---
 
 ## Highlights
 
-- **Interactive WebGL Particle Sphere** ([`src/webgl/ParticleSphere.ts`](src/webgl/ParticleSphere.ts)): Fibonacci sphere rendered in the hero with `THREE.Points` and custom GLSL shaders ([`sphere.vert`](src/webgl/shaders/sphere.vert), [`sphere.frag`](src/webgl/shaders/sphere.frag), [`noise.glsl`](src/webgl/shaders/noise.glsl)) — calm off-white/sun glow with a soft left-edge fade at rest, vermilion hover distortion and tangential swirl on interaction, click/tap shockwaves, and scroll dispersion.
+- **Interactive WebGL Particle Sphere** ([`src/webgl/ParticleSphere.ts`](src/webgl/ParticleSphere.ts)): Fibonacci sphere rendered in the hero (`min(104%, 62svh, 46vw)` desktop box, `+15%` visual scale) with `THREE.Points` and custom GLSL shaders ([`sphere.vert`](src/webgl/shaders/sphere.vert), [`sphere.frag`](src/webgl/shaders/sphere.frag), [`noise.glsl`](src/webgl/shaders/noise.glsl)) — calm off-white/sun glow with a soft left-edge fade at rest, vermilion hover distortion and tangential swirl on interaction, click/tap shockwaves, scroll dispersion, and pointer-reactive `01 / BUILD` and `02 / GROW` overlay callouts.
 - **Resilient Fallbacks & Reduced Motion**: Static 2D canvas dotted sphere fallback ([`src/webgl/fallback.ts`](src/webgl/fallback.ts)) when `prefers-reduced-motion`, low hardware hints (`deviceMemory <= 4`, `hardwareConcurrency <= 4`, `saveData`), low FPS (`< 30`), or WebGL unavailability/context loss occur; readable static HTML fallback when JavaScript is disabled.
-- **Single Animation Loop & Section Themes** ([`src/core/motion.ts`](src/core/motion.ts), [`src/core/theme.ts`](src/core/theme.ts)): One `gsap.ticker` loop drives Lenis smooth scrolling, `ScrollTrigger`, pointer damping, and WebGL rendering; `[data-theme="ink|paper"]` belongs to each `<section>` while the opaque fixed nav syncs its theme to the active section underneath.
-- **Editorial Sections (0–6)**:
-  - **0 · Hero**: SVG stroke preloader, 3-line headline framing with `SplitText` mask reveals, cursor hint, stacked mobile layout (`<= 860px`), and a width-measured seamless infinite capabilities marquee ([`src/components/marquee.ts`](src/components/marquee.ts)) running at `~60 px/s` with off-screen and tab-visibility pause.
-  - **1 · Services**: Hover/keyboard-focusable rows (`Web`, `Mobile`, `AI & automation`) driving a sticky desktop preview panel (`typingBrowser`, `phone`, `chat`) and inline mobile accordions without shifting neighbouring rows.
-  - **2 · Process**: Scroll-scrubbed `Listen · Plan · Build · Test · Ship` progress line paired with a ticking release checklist (`Sample project · demo data`).
-  - **3 · SARAS Academy**: Mentor code-review diff (`Sample`), 11 domain tags, 10-step programme flow, pointer-tilting completion certificate card with QR preview and non-accreditation notice, and stacked CTA.
-  - **4 · Work & 5 · Team**: Labelled `Concept` rows and `Placeholder` founder profiles (no invented proof).
-  - **6 · Contact**: Validated enquiry form (`VITE_FORM_ENDPOINT`), accessible custom listbox dropdown ([`src/components/dropdown.ts`](src/components/dropdown.ts)) with full keyboard navigation/type-ahead/auto-flip on desktop and dark native `<select>` fallback on `pointer: coarse`, honeypot field, and dev email hidden until configured.
+- **Single Animation Loop & Live Section Themes** ([`src/core/motion.ts`](src/core/motion.ts), [`src/core/theme.ts`](src/core/theme.ts)): One `gsap.ticker` loop drives Lenis smooth scrolling, `ScrollTrigger`, pointer damping, and WebGL rendering; `[data-theme="ink|paper"]` belongs to each section while the opaque fixed nav syncs its theme cleanly from live section bounds, tracks active links with a vermilion dot, and updates a `scaleX` top scroll progress bar.
+- **Restrained Text Motion System** ([`src/components/textMotion.ts`](src/components/textMotion.ts), [`src/components/motionConfig.ts`](src/components/motionConfig.ts)): Global `MOTION_INTENSITY` control, play-once `ScrollTrigger` (`top 85%`, `once: true`) with per-element played tracking and immediate final state when above the viewport (`reload` / nav skip), italic-safe `SplitText` word masks, scramble decode, timed word reveal, odometer, typewriter, squiggle underline, and repeatable click-triggered `rollSwap`.
+- **Editorial Pitch Flow**:
+  - **0 · Hero**: SVG stroke preloader, 3-line headline framing, primary & secondary CTAs (`Let’s build together →`, `See what we’re building ↗`), cursor hint, stacked mobile layout (`<= 860px`), and 3-column bottom info bar driven by `site.availability`.
+  - **Start here · Audience split**: Two full-width hairline rows (`For businesses` → `/#contact?intent=project`, `For learners` → `/#contact?intent=academy`).
+  - **01 / What we build**: Hover/keyboard-focusable service rows (`Web`, `Mobile`, `AI & automation`) driving a sticky desktop preview panel (`typingBrowser`, `phone`, `chat`) and inline mobile accordions without shifting neighbouring rows.
+  - **02 / How we work**: Scroll-scrubbed `Listen · Plan · Build · Test · Ship` progress line paired with a ticking release checklist (`Sample project · demo data`).
+  - **03 / Our belief**: Ink-theme manifesto statement with one-shot timed word reveal and mono vermilion `"Built with purpose."` sign-off.
+  - **04 / SARAS Academy**: Timed intro reveal, mentor code-review typewriter diff (`Sample`), 11 domain tags (with odometer on `"11"`), 10-step programme flow, tilting completion certificate card, `"What you get"` list, honest-terms statement, optional `nextIntake`, and `"Apply to the Academy →"` CTA.
+  - **05 / In the lab**: Labelled `Concept` rows (`Case study — coming soon`).
+  - **06 / The team**: Shared-element GSAP `Flip` accordion ([`src/sections/team.ts`](src/sections/team.ts)) starting with all rows collapsed, `200ms` real-pointer hover intent on desktop + click-pin toggle, keyboard (`Enter`/`Space`) support, responsive mobile photo-top stack, and `Placeholder` initials-disc profiles until confirmed.
+  - **07 / Get in touch**: URL hash intent routing (`#contact?intent=project|academy|other`) syncing sub-line copy and accessible custom listbox dropdown ([`src/components/dropdown.ts`](src/components/dropdown.ts)) with dark native `<select>` fallback on `pointer: coarse`, `"What happens next"` steps, honeypot field, and hidden placeholder email.
+  - **Footer**: Ink sheet (`32px` top radius), `"Built with purpose."` label, muted `1.1rem` descriptor, top-right `↗` CTA (`/#contact?intent=project`), `EXPLORE` / `CONNECT` / `INFORMATION` columns with root-relative links (shared across legal pages) and disabled social placeholders (`scripts/check-placeholders.mjs`), container-query-fitted `SARAS` + `--vermilion` dot wordmark, and `BACK TO TOP ↑`.
 
 ---
 
@@ -27,17 +32,17 @@ Built with vanilla TypeScript, Vite, Three.js, GSAP, and Lenis.
 
 | Package | Version | Role |
 |---|---|---|
-| [`vite`](https://vite.dev/) | `8.4.1` | Bundler and dev server |
-| [`typescript`](https://www.typescriptlang.org/) | `7.0.2` | Strict type checking (`strict: true`) |
-| [`three`](https://threejs.org/) | `0.187.0` | Async WebGL scene (`ShaderMaterial` + `Points`) |
-| [`gsap`](https://gsap.com/) | `3.15.1` | Animations, `ScrollTrigger`, and `SplitText` |
-| [`lenis`](https://lenis.darkroom.engineering/) | `1.3.30` | Smooth scrolling (`autoRaf: false`) |
-| [`vite-plugin-glsl`](https://github.com/UstymUkhman/vite-plugin-glsl) | `1.6.4` | `.glsl` / `.vert` / `.frag` imports with `#include` |
-| [`@fontsource-variable/geist`](https://fontsource.org/) | `5.3.0` | Self-hosted sans display & body font |
-| [`@fontsource-variable/geist-mono`](https://fontsource.org/) | `5.3.0` | Self-hosted monospace font |
-| [`@fontsource/instrument-serif`](https://fontsource.org/) | `5.3.0` | Self-hosted italic accent serif |
-| [`lil-gui`](https://lil-gui.georgealways.com/) | `0.21.0` | Dev-only sphere parameter tuning (stripped in prod) |
-| [`prettier`](https://prettier.io/) | `3.10.2` | Code formatting |
+| [`vite`](https://vite.dev/) | `8.4.0` (bundled `v8.4.1`) | Bundler and dev server |
+| [`typescript`](https://www.typescriptlang.org/) | `~7.0.2` | Strict type checking (`strict: true`) |
+| [`three`](https://threejs.org/) | `^0.187.0` | Async WebGL scene (`ShaderMaterial` + `Points`) |
+| [`gsap`](https://gsap.com/) | `^3.15.1` | Animations, `ScrollTrigger`, `SplitText`, and `Flip` |
+| [`lenis`](https://lenis.darkroom.engineering/) | `^1.3.30` | Smooth scrolling (`autoRaf: false`) |
+| [`vite-plugin-glsl`](https://github.com/UstymUkhman/vite-plugin-glsl) | `^1.6.4` | `.glsl` / `.vert` / `.frag` imports with `#include` |
+| [`@fontsource-variable/geist`](https://fontsource.org/) | `^5.3.0` | Self-hosted sans display & body font |
+| [`@fontsource-variable/geist-mono`](https://fontsource.org/) | `^5.3.0` | Self-hosted monospace font |
+| [`@fontsource/instrument-serif`](https://fontsource.org/) | `^5.3.0` | Self-hosted italic accent serif |
+| [`lil-gui`](https://lil-gui.georgealways.com/) | `^0.21.0` | Dev-only sphere parameter tuning (stripped in prod) |
+| [`prettier`](https://prettier.io/) | `^3.10.2` | Code formatting |
 
 ---
 
@@ -48,6 +53,8 @@ saras-site/
 ├─ index.html                  # Semantic single-page markup + SEO meta & JSON-LD
 ├─ privacy.html                # Draft placeholder privacy policy (for lawyer review)
 ├─ terms.html                  # Draft placeholder terms of use (for lawyer review)
+├─ scripts/
+│  └─ check-placeholders.mjs   # prebuild check warning on placeholder social URLs/email
 ├─ public/
 │  ├─ favicon.svg              # SVG mark
 │  ├─ apple-touch-icon.png     # 180×180 touch icon
@@ -56,7 +63,7 @@ saras-site/
 │  └─ sitemap.xml
 └─ src/
    ├─ main.ts                  # Boot sequence, dynamic WebGL import, cleanup
-   ├─ legal.ts                 # Shared styles & fonts entry for legal pages
+   ├─ legal.ts                 # Shared styles, fonts & non-animated footer handlers for legal pages
    ├─ content/
    │  ├─ site.ts               # Single source of truth for all site copy & config
    │  └─ hydrate.ts            # Hydrates DOM from site.ts
@@ -64,22 +71,24 @@ saras-site/
    │  ├─ tokens.css            # Palette, fluid type scale, 8-pt spacing, easings
    │  ├─ base.css              # Reset, fallback @font-face rules, focus, a11y helpers
    │  ├─ layout.css            # 12-column grid, fixed nav, mobile drawer, footer
-   │  ├─ components.css        # Buttons, tags, demo frames, form, preloader
+   │  ├─ components.css        # Buttons, tags, demo frames, form, dropdown, preloader
    │  └─ sections.css          # Hero & section-specific styles
    ├─ core/
    │  ├─ device.ts             # Reduced motion, pointer, WebGL & hardware fallback flags
    │  ├─ motion.ts             # Lenis + ScrollTrigger on a single gsap.ticker loop
    │  ├─ pointer.ts            # Passive smoothed pointer & tap tracking
-   │  └─ theme.ts              # Section-owned ink/paper theme sync for opaque nav
+   │  └─ theme.ts              # Live section-bounds ink/paper theme sync for fixed nav
    ├─ webgl/
    │  ├─ scene.ts              # Renderer, resize, visibility pause, FPS monitor, context loss
    │  ├─ ParticleSphere.ts     # Fibonacci sphere, uniforms, raycast hover, dev GUI
    │  ├─ fallback.ts           # Static 2D canvas dotted sphere fallback
    │  └─ shaders/              # noise.glsl, sphere.vert, sphere.frag
    ├─ components/
-   │  ├─ copyEmail.ts  dropdown.ts  form.ts  magnetic.ts  marquee.ts  nav.ts  preloader.ts  splitReveal.ts
+   │  ├─ motionConfig.ts       # Centralized MOTION_INTENSITY & effect timing constants
+   │  ├─ textMotion.ts         # Declarative data-fx text animation engine
+   │  ├─ copyEmail.ts  dropdown.ts  form.ts  magnetic.ts  nav.ts  preloader.ts  splitReveal.ts
    │  └─ demos/                # typingBrowser, phone, chat, checklist, codeReview, certificate
-   ├─ sections/                # hero, services, process, academy, work, team, contact
+   ├─ sections/                # hero, audience, services, process, belief, academy, work, team, contact, footer
    └─ utils/                   # math.ts, dom.ts
 ```
 
@@ -114,14 +123,15 @@ VITE_SITE_URL=https://example.com
 # Start dev server (includes collapsed "Sphere Tuning (Dev)" lil-gui panel)
 npm run dev
 
-# Type-check and build for production (dist/)
+# Print placeholder URL/email warnings, type-check, and build for production (dist/)
 npm run build
 
 # Preview production build locally
 npm run preview
 
-# Check formatting
-npx prettier --check "src/**/*.{ts,css}" index.html privacy.html terms.html vite.config.ts
+# Check formatting & types
+npx prettier --check src scripts index.html privacy.html terms.html
+npx tsc --noEmit
 ```
 
 ---
@@ -132,8 +142,10 @@ Project specifications and checklists live alongside the codebase:
 
 - [`AGENTS.md`](./AGENTS.md) — Engineering constraints and definition of done
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Module layout and lifecycle contract
+- [`BRAND_PITCH_PLAN.md`](./BRAND_PITCH_PLAN.md) — Brand positioning, section specs, and launch acceptance list
 - [`DESIGN.md`](./DESIGN.md) — Colour tokens, typography, grid, and motion rules
-- [`SPHERE_SPEC.md`](./SPHERE_SPEC.md) — Particle sphere shaders, uniforms, and performance budgets
+- [`docs/TEXT_MOTION.md`](./docs/TEXT_MOTION.md) — Declarative `data-fx` text animation specs & rules
+- [`SPHERE_SPEC.md`](./SPHERE_SPEC.md) — Particle sphere shaders, callouts, uniforms, and performance budgets
 - [`TECH_STACK.md`](./TECH_STACK.md) — Library choices and installed versions
 - [`CONTENT.md`](./CONTENT.md) — Approved copy deck and placeholder rules
 - [`QA_CHECKLIST.md`](./QA_CHECKLIST.md) — Performance, accessibility, SEO, and pre-launch checks
@@ -144,9 +156,10 @@ Project specifications and checklists live alongside the codebase:
 
 ## Current Status & Pre-Launch Notes
 
-Phases **1–4** (foundation, hero + particle sphere, sections 1–6, SEO/legal pages, and responsive/accessibility polish) are built. Before public launch (**Phase 5**):
+Phases **1–4** (foundation, hero + particle sphere, all pitch-flow sections, text motion system, Team Flip accordion, Footer, SEO/legal pages, and responsive/accessibility QA) are built. Before public launch (**Phase 5**):
 
-- Replace placeholder founder profiles, email (`hello@example.com`), social/domain links, and `SARAS` logo mark in [`src/content/site.ts`](src/content/site.ts) and `.env`.
+- Replace placeholder founder profiles/photos, email (`hello@example.com`), social URLs (`footer.social`), and `SARAS` logo mark in [`src/content/site.ts`](src/content/site.ts) and `.env`.
+- Update production domain URLs in [`public/robots.txt`](public/robots.txt) and [`public/sitemap.xml`](public/sitemap.xml).
 - Connect a live `VITE_FORM_ENDPOINT` (Formspree or Web3Forms) and test form submission.
 - Have a lawyer review and finalise [`privacy.html`](privacy.html) and [`terms.html`](terms.html).
 - Run a live Chrome DevTools + Lighthouse mobile audit (`>= 90` Performance, `>= 95` Accessibility / Best Practices / SEO).

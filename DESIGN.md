@@ -40,7 +40,7 @@ Purple/blue gradients · glass cards · equal three-card grids · emoji icons ·
 ```
 Rules: vermilion is the only accent used in layout. Sun and mint live inside demos and the sphere. Contrast of text on both surfaces must pass WCAG AA.
 
-**Theme:** v1 ships one fixed theme — dark ink hero, then paper sections, then ink contact/footer. No OS dark-mode switching in v1.
+**Theme:** Section-owned `data-theme="ink|paper"` on `main > section` — dark ink Hero, paper Start here / Services / Process, ink Our belief / Academy, paper Work / Team, ink Contact / Footer. Header switches `data-theme` automatically to match the section underneath. No OS dark-mode switching in v1.
 
 ## 4. Typography
 
@@ -77,26 +77,32 @@ Use `text-wrap: balance` on headlines and `text-wrap: pretty` on paragraphs. Use
 
 ## 6. Layout per section
 
-**Nav (fixed):** left wordmark `SARAS` + small vermilion dot · centre/right anchor links (Services, Process, Academy, Work, Contact) · right "Copy email" button. Becomes a minimal menu on mobile. Uses an opaque theme-matched background (`--bg`, 1 px hairline) and switches `data-theme` to match the section underneath.
+**Nav (fixed):** Top 2 px vermilion scroll progress line (`scaleX`) · left wordmark `SARAS` + small vermilion dot · centre anchor links (Services, Process, Academy, Work, Team) with vermilion dot on active link via ScrollTrigger · right `"Let’s talk ↗"` ghost pill to `#contact?intent=project`. Becomes a minimal `inert`-backed drawer on mobile. Uses an opaque theme-matched background (`--bg`, 1 px hairline) and switches `data-theme` to match the section underneath.
 
-**0 · Hero (100svh, ink):** text block in columns 1–7 (eyebrow → 3-line H1 → sub-copy → both buttons above the fold at 1920×1080 and 1366×768). Sphere anchored to columns 7–12 (`min(62vh, 44vw)`), calm at rest with a soft left-edge fade; vermilion energy appears on hover/click. On `<= 860px`, hero stacks with a `~42svh` sphere block above the copy. Bottom edge: transparent technologies marquee with hairline top border. Cursor hint "Move your cursor" fades in once near the sphere, then away.
+**0 · Hero (100svh, ink):** text block in columns 1–6 (eyebrow with pulsing vermilion dot → 3-line H1 with italic accent → sub-copy → primary pill CTA + secondary text link above the fold across 1280, 1366×768 and 1920). Sphere container anchored to columns 7–12 (`min(104%, 62svh, 46vw)`, +15% over original) with interactive SVG/HTML callout links (`01 / BUILD` → `#services`, `02 / GROW` → `#academy`) hidden `<= 860px` and pointer-proximity brightened; cursor hint `"Move to interact"` fades out on first interaction or after 8 s. On `<= 860px`, sphere stacks above copy. Bottom bar: 3-column info strip (`Based in Nagpur, India` · live availability dot from `site.availability` · `Scroll to explore ↓`) over a top hairline border.
 
-**1 · Services (paper):** label + H2 on columns 1–6. Below, three full-width **rows** (not cards): big service name left, one-line description centre, tags right, hairline between. Hovering a row slides in a small live demo on the right (typing browser / phone / chat bubble) and tints the row `--paper-2`. "Also available" line underneath.
+**Start here · Audience split (paper):** compact hairline split directly below Hero (`#audience`), two full-width rows without cards (`For businesses` → `#contact?intent=project`, `For learners` → `#contact?intent=academy`), hovering tints `--paper-2` and nudges the arrow `4 px`.
 
-**2 · Process (paper):** H2 left, five steps (Listen · Plan · Build · Test · Ship) along a horizontal line that draws on scroll. Right/below: a "release checklist" demo whose checks tick as each step enters view. Marked "Sample project · demo data".
+**1 · Services (paper, `01 / What we build`):** label + H2 on columns 1–6. Below, three full-width **rows** (not cards): big service name left, one-line description centre, tags right, hairline between. Hovering a row slides in a small live demo on the right (typing browser / phone / chat bubble) and tints the row `--paper-2`. "Also available" line underneath.
 
-**3 · Academy (ink):** H2 + paragraph left. Right: mentor code-review demo (small diff with a comment). Below: 11 domains as a wrapping list of mono tags; then a tilting certificate card with QR and "Verification — coming soon".
+**2 · Process (paper, `02 / How we work`):** H2 left, five steps (Listen · Plan · Build · Test · Ship) along a horizontal line that draws on scroll. Right/below: a "release checklist" demo whose checks tick as each step enters view. Marked "Sample project · demo data".
 
-**4 · Work (paper):** "In the lab." Three concept rows (title, one line, `Concept` badge, "Case study — coming soon"). Hovering a row shows a simple abstract gradient preview. Honest framing, no fake logos.
+**3 · Our belief (ink, `03 / Our belief`):** breathing band between Process and Academy with bottom hairline border; mono label left, editorial statement right with scroll-scrubbed word reveal (`data-fx="reveal"`), mono vermilion sign-off `"Built with purpose."`.
 
-**5 · Team (paper):** rows: name placeholder, role placeholder, one-line note. Photos optional; use initials discs until real photos exist.
+**4 · Academy (ink, `04 / SARAS Academy`):** H2 + enlarged scroll-reveal paragraph left. Right: mentor code-review demo (small diff with a comment). Below: 11 domains as a wrapping list of mono tags + 10-step programme flow; then certificate card + disclaimer left (`col-1-6`) paired with conversion block right (`col-7-12`: `"What you get"` 3 lines, honest-terms line, optional `nextIntake` mono line rendered only when set, `"Apply to the Academy →"` CTA to `#contact?intent=academy`).
 
-**6 · Contact (ink):** giant "Got an idea? *Say hi.*", short form (name, email, I'm here for, message), and contact email once real details are configured (hidden while placeholder). No sphere behind Contact. Footer with tagline, Nagpur, ©, "Designed & coded in Nagpur".
+**5 · Work (paper, `05 / In the lab`):** "What we’re making." Three concept rows (title, one line, `Concept` badge, "Case study — coming soon"). Hovering a row shows a simple abstract gradient preview. Honest framing, no fake logos.
+
+**6 · Team (paper, `06 / The team`):** `"Meet the minds behind SARAS. Builders by passion, mentors by choice."`, placeholder notice, and muted mono hint (`"Hover or tap a name to meet them"` / `"Tap a name to meet them"`, fading out after first interaction). Shared-element accordion starting with all rows collapsed on load (`padding-block: clamp(20px, 2.2vw, 32px)` collapsed, `clamp(28px, 3vw, 44px)` expanded, uniform horizontal padding): collapsed rows show a `64 px` circular photo/initials disc, `1.25 rem` name, muted role, and `↗` arrow; expanded desktop shows a `clamp(240px, 26vw, 320px)` square portrait (`22 px` radius, grayscale when real photos are used) left and `"MEET THE FOUNDER"`, heading, role, italic serif one-liner, bio, mono tags, and social icon links right (`↘`). Expanded mobile (`<= 860 px`) stacks the full-width `4/3` portrait on top. Desktop `pointer: fine` opens on hover (`200 ms` intent on >2 px real pointer move, ignored during Flip or when pinned; `350 ms` list leave grace) and pins on click; touch/keyboard (`Enter`/`Space`) toggle and pin. One shared `.team-media` element animates cleanly across states via GSAP `Flip` (`scale: false`, `nested: true`, `0.6 s`, `power3.inOut`) with cross-fading headers and `40 ms` detail stagger.
+
+**7 · Contact (ink, `07 / Get in touch`):** giant "Got an idea? *Say hi.*", intent-aware sub-line & custom accessible `"I’m here for"` dropdown preselected from `#contact?intent=project|academy|other` (on load and `hashchange`), plus `"What happens next"` numbered list under the form and copyable contact email once configured (`emailRow` hidden while `hello@example.com`). No sphere behind Contact.
+
+**Footer (ink):** `32 px` top-corner radius (`24 px` on `<= 640 px`) with `1 px` top hairline border; top row shows `"Built with purpose."` (mono vermilion) + two-line muted body descriptor (`1.1 rem`: `"Independent technology studio."` / `"Nagpur, India."`) left and circular `↗` CTA (`/#contact?intent=project`, `aria-label="Start a project"`) right; hairline divider above 3-column root-relative link grid (`EXPLORE`, `CONNECT` with `aria-disabled="true"` / `data-placeholder="true"` while social `href`s are blank, `INFORMATION`); full-width container-query-fitted `SARAS` wordmark (`800` weight, `-0.02 em` tracking, `cqi` scaled so wordmark + dot reach container right edge, one-shot `mask` rise) + separate `--vermilion` dot; bottom row with `© 2026 SARAS Technologies` and `BACK TO TOP ↑` via Lenis (native fallback). Shared identically across `/privacy.html` and `/terms.html` without entrance animation.
 
 ## 7. Components
 - **Button primary:** vermilion fill, text white, pill radius, 14×26 padding, magnetic hover (desktop only), arrow nudges 4 px on hover.
 - **Button ghost:** 1.5 px outline in current text colour.
-- **Label:** mono, uppercase, vermilion, format `01 / What we do`.
+- **Label:** mono, uppercase, vermilion (`--label-accent`), format `01 / What we build`.
 - **Row:** 1 px top border, 32 px vertical padding, hover tint + slight indent.
 - **Tag:** mono 12 px, 1 px border, radius 99 px.
 - **Demo frame:** 1 px border, radius 14 px, subtle header dots in muted ink, content in mono/sans. Always labelled with what it is ("Sample", "Concept", "Demo data").
@@ -110,12 +116,12 @@ Durations: micro 0.2–0.35 s · reveal 0.9–1.2 s · section wipe 0.8 s.
 | Where | Effect |
 |-------|--------|
 | Page load | Short preloader (wordmark draws, 1.2 s max) → clip-path wipe → hero text lines rise from masks, sphere fades/assembles in |
-| Headlines | Line-by-line mask reveal (SplitText or manual spans) on enter |
-| Sections | Background colour wipe between ink and paper tied to scroll |
-| Rows | Hover tint, indent, demo slide-in |
+| Text motion | Play-once `mask` rise (word split), `scramble` decode, `type`, `odo`, `squiggle`, and one-shot timed `word reveal` via `src/components/textMotion.ts` & `motionConfig.ts` (never tweens `color`; snaps above-viewport elements cleanly) |
+| Themes | Section-owned `data-theme="ink|paper"` surfaces; fixed opaque header syncs live `getBoundingClientRect()` bounds on scroll & `ScrollTrigger` refresh |
+| Team accordion | GSAP `Flip` shared-element transition (`0.6 s power3.inOut`, `scale: false`, `nested: true`, `borderRadius`), cross-fade headers & `40 ms` detail stagger |
+| Rows | Hover tint, arrow nudge, demo slide-in |
 | Process line | Draws with scroll (scrub) |
-| Counters | Count up once on enter |
-| Buttons | Magnetic (pointer: fine only) |
+| Buttons | Magnetic (`pointer: fine` only) |
 | Sphere | See `SPHERE_SPEC.md` |
 | Smooth scroll | Lenis, `lerp ~0.09`; disabled for reduced motion |
 

@@ -1,55 +1,141 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
+import type { SiteContent } from '../content/site';
 import type { DeviceInfo } from '../core/device';
 import type { PointerController } from '../core/pointer';
 import type { SceneHandle } from '../webgl/scene';
-import { initMarquee } from '../components/marquee';
-import { qs } from '../utils/dom';
+import {
+  maskRise,
+  scramble,
+  type TextFxHandle,
+} from '../components/textMotion';
+import {
+  HERO_INTRO,
+  scaleDistance,
+  scaleDuration,
+} from '../components/motionConfig';
+import { findElByCopy, qs, qsa } from '../utils/dom';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroController {
   playIntro: () => void;
   destroy: () => void;
 }
 
+function distToRect(x: number, y: number, rect: DOMRect): number {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
 export function initHero(
   device: DeviceInfo,
   pointer: PointerController,
   scene: SceneHandle,
+  content: SiteContent,
 ): HeroController {
   const hero = qs<HTMLElement>('#hero');
-  const eyebrow = qs<HTMLElement>('.hero-eyebrow', hero ?? document);
-  const headline = qs<HTMLElement>('.hero-headline', hero ?? document);
-  const sub = qs<HTMLElement>('.hero-sub', hero ?? document);
-  const actions = qs<HTMLElement>('.hero-actions', hero ?? document);
-  const bottom = qs<HTMLElement>('.hero-bottom', hero ?? document);
-  const hint = qs<HTMLElement>('.hero-hint', hero ?? document);
-  const marquee = initMarquee(device, hero ?? document);
+  const heroRoot = hero ?? document;
 
-  let split: SplitText | null = null;
+  const plainHeadline = content.hero.headline.replace(/\*/g, '');
+  const eyebrowWrap = qs<HTMLElement>('.hero-eyebrow', heroRoot);
+  const eyebrowText =
+    findElByCopy<HTMLElement>(heroRoot, 'span', content.hero.eyebrow) ??
+    qs<HTMLElement>('[data-copy="hero.eyebrow"]', heroRoot);
+  const headline =
+    findElByCopy<HTMLElement>(heroRoot, 'h1', plainHeadline) ??
+    qs<HTMLElement>('.hero-headline', heroRoot);
+  const sub = qs<HTMLElement>('.hero-sub', heroRoot);
+  const actions = qs<HTMLElement>('.hero-actions', heroRoot);
+  const ctaEls = actions ? qsa<HTMLElement>('a, button', actions) : [];
+  const bottom = qs<HTMLElement>('.hero-bottom', heroRoot);
+  const sphereEl = qs<HTMLElement>('[data-mount="hero-sphere"]', heroRoot);
+  const callouts = qsa<HTMLAnchorElement>('.hero-callout', heroRoot);
+  const hint = qs<HTMLElement>('[data-mount="hero-hint"]', heroRoot);
+
+  if (eyebrowText) eyebrowText.dataset.fx = 'scramble';
+  if (headline) headline.dataset.fx = 'mask';
+
+  let eyebrowFx: TextFxHandle | null = null;
+  let headlineFx: TextFxHandle | null = null;
   let introTl: gsap.core.Timeline | null = null;
   let hintTl: gsap.core.Timeline | null = null;
   let scrollTrigger: ScrollTrigger | null = null;
   let unsubTap: (() => void) | null = null;
   let cancelHintListener: (() => void) | null = null;
+  let cleanupProximity: (() => void) | null = null;
+  let userInteracted = false;
 
-  if (!device.reducedMotion) {
-    gsap.set([eyebrow, sub, actions, bottom], { opacity: 0, y: 20 });
-    scene.setIntroState(0, 0.92);
+  const isHeroAboveViewport = (): boolean =>
+    Boolean(hero && hero.getBoundingClientRect().bottom <= 0);
+
+  if (!device.reducedMotion && !isHeroAboveViewport()) {
+    gsap.set([eyebrowWrap, headline], { opacity: 0 });
+    if (sub) gsap.set(sub, { opacity: 0, y: scaleDistance(HERO_INTRO.subY) });
+    if (ctaEls.length > 0) {
+      gsap.set(ctaEls, { opacity: 0, y: scaleDistance(HERO_INTRO.ctaY) });
+    }
+    if (bottom) gsap.set(bottom, { opacity: 0 });
+    if (callouts.length > 0) {
+      gsap.set(callouts, {
+        opacity: 0,
+        y: scaleDistance(HERO_INTRO.calloutsY),
+      });
+    }
+    scene.setIntroState(0, HERO_INTRO.sphereInitialScale);
   } else {
     scene.setIntroState(1, 1);
   }
 
-  // Click / tap shockwave on sphere
+  // Click / tap shockwave mapped to the sphere canvas coordinate box
   unsubTap = pointer.onTap((state) => {
-    if (!hero) return;
-    const rect = hero.getBoundingClientRect();
-    if (rect.bottom > 0 && rect.top < window.innerHeight) {
-      scene.triggerShockwave(state.ndcX, state.ndcY);
+    if (!hero || !sphereEl) return;
+    const heroRect = hero.getBoundingClientRect();
+    if (heroRect.bottom > 0 && heroRect.top < window.innerHeight) {
+      const rect = sphereEl.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      const ndcX = ((state.x - rect.left) / w) * 2 - 1;
+      const ndcY = -((state.y - rect.top) / h) * 2 + 1;
+      scene.triggerShockwave(ndcX, ndcY);
     }
   });
+
+  // Brighten sphere callouts when pointer approaches a callout dot or label
+  if (hero && callouts.length > 0 && device.hoverCapable) {
+    const onHeroPointerMove = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch') return;
+      for (const callout of callouts) {
+        const dotEl = callout.querySelector<HTMLElement>('.hero-callout__dot');
+        const labelEl = callout.querySelector<HTMLElement>(
+          '.hero-callout__label',
+        );
+        const dotNear = dotEl
+          ? distToRect(e.clientX, e.clientY, dotEl.getBoundingClientRect()) <=
+            90
+          : false;
+        const labelNear = labelEl
+          ? distToRect(e.clientX, e.clientY, labelEl.getBoundingClientRect()) <=
+            72
+          : false;
+        callout.classList.toggle('is-near', dotNear || labelNear);
+      }
+    };
+
+    const onHeroPointerLeave = (): void => {
+      callouts.forEach((c) => c.classList.remove('is-near'));
+    };
+
+    hero.addEventListener('pointermove', onHeroPointerMove, { passive: true });
+    hero.addEventListener('pointerleave', onHeroPointerLeave, {
+      passive: true,
+    });
+    cleanupProximity = () => {
+      hero.removeEventListener('pointermove', onHeroPointerMove);
+      hero.removeEventListener('pointerleave', onHeroPointerLeave);
+    };
+  }
 
   // Scroll dispersion out of the hero
   if (hero && !device.reducedMotion) {
@@ -64,64 +150,103 @@ export function initHero(
     });
   }
 
+  const dismissHint = (): void => {
+    userInteracted = true;
+    hintTl?.kill();
+    hintTl = null;
+    if (hint) {
+      gsap.to(hint, {
+        opacity: 0,
+        duration: scaleDuration(HERO_INTRO.hintDismissFade),
+        ease: 'power2.out',
+        overwrite: true,
+      });
+    }
+    cancelHintListener?.();
+  };
+
+  if (!device.reducedMotion && hint) {
+    window.addEventListener('pointermove', dismissHint, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener('pointerdown', dismissHint, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener('touchstart', dismissHint, {
+      once: true,
+      passive: true,
+    });
+    cancelHintListener = () => {
+      window.removeEventListener('pointermove', dismissHint);
+      window.removeEventListener('pointerdown', dismissHint);
+      window.removeEventListener('touchstart', dismissHint);
+      cancelHintListener = null;
+    };
+  }
+
   const playIntro = (): void => {
-    if (device.reducedMotion) {
-      gsap.set([eyebrow, headline, sub, actions, bottom], {
+    if (device.reducedMotion || isHeroAboveViewport()) {
+      eyebrowFx?.snapToFinal?.();
+      headlineFx?.snapToFinal?.();
+      if (eyebrowText) eyebrowText.dataset.fxPlayed = 'true';
+      if (headline) headline.dataset.fxPlayed = 'true';
+      gsap.set([eyebrowWrap, headline, sub, ...ctaEls, bottom, ...callouts], {
         clearProps: 'opacity,transform',
       });
       scene.setIntroState(1, 1);
       return;
     }
 
+    gsap.set([eyebrowWrap, headline], { clearProps: 'opacity' });
+
+    if (eyebrowText) {
+      eyebrowFx = scramble(eyebrowText, {
+        reducedMotion: device.reducedMotion,
+        paused: true,
+      });
+    }
     if (headline) {
-      split = SplitText.create(headline, {
-        type: 'lines',
-        mask: 'lines',
+      headlineFx = maskRise(headline, {
+        reducedMotion: device.reducedMotion,
+        paused: true,
+        italicLast: true,
       });
-      split.masks.forEach((mask) => {
-        mask.classList.add('split-mask');
-      });
-      gsap.set(split.lines, { yPercent: 110 });
     }
 
     const sphereProxy = { opacity: 0, scale: 0.9 };
+    const sphereDuration = scaleDuration(HERO_INTRO.sphereDuration);
 
     introTl = gsap.timeline({
       onComplete: () => {
-        if (!hint) return;
+        if (!hint || userInteracted) return;
         hintTl = gsap.timeline();
         hintTl
-          .to(hint, { opacity: 0.85, duration: 0.6, ease: 'power2.out' })
-          .to(hint, { opacity: 0, duration: 0.8, ease: 'power2.in' }, '+=2.6');
-
-        const dismissHint = (): void => {
-          hintTl?.kill();
-          gsap.to(hint, { opacity: 0, duration: 0.35, overwrite: true });
-          cancelHintListener?.();
-        };
-
-        window.addEventListener('pointermove', dismissHint, {
-          once: true,
-          passive: true,
-        });
-        window.addEventListener('scroll', dismissHint, {
-          once: true,
-          passive: true,
-        });
-        cancelHintListener = () => {
-          window.removeEventListener('pointermove', dismissHint);
-          window.removeEventListener('scroll', dismissHint);
-          cancelHintListener = null;
-        };
+          .to(hint, {
+            opacity: 0.78,
+            duration: scaleDuration(HERO_INTRO.hintFadeIn),
+            ease: 'power2.out',
+          })
+          .to(
+            hint,
+            {
+              opacity: 0,
+              duration: scaleDuration(HERO_INTRO.hintFadeOut),
+              ease: 'power2.in',
+            },
+            `+=${HERO_INTRO.hintHold}`,
+          );
       },
     });
 
+    // Sphere intro remains independent
     introTl.to(
       sphereProxy,
       {
         opacity: 1,
         scale: 1,
-        duration: 1.2,
+        duration: sphereDuration,
         ease: 'expo.out',
         onUpdate: () => {
           scene.setIntroState(sphereProxy.opacity, sphereProxy.scale);
@@ -130,64 +255,46 @@ export function initHero(
       0,
     );
 
-    if (eyebrow) {
-      introTl.to(
-        eyebrow,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'expo.out',
-          clearProps: 'opacity,transform',
-        },
-        0.05,
-      );
+    // 0.00s eyebrow scramble
+    if (eyebrowFx?.timeline) {
+      eyebrowFx.timeline.paused(false);
+      introTl.add(eyebrowFx.timeline, scaleDuration(HERO_INTRO.eyebrowAt));
     }
 
-    if (split && split.lines.length > 0) {
-      introTl.to(
-        split.lines,
-        {
-          yPercent: 0,
-          duration: 1.0,
-          stagger: 0.08,
-          ease: 'expo.out',
-          clearProps: 'transform',
-          onComplete: () => {
-            split?.masks.forEach((mask) => {
-              mask.classList.add('is-open');
-            });
-          },
-        },
-        0.12,
-      );
+    // 0.10s H1 mask rise by word (italic "works," last)
+    if (headlineFx?.timeline) {
+      headlineFx.timeline.paused(false);
+      introTl.add(headlineFx.timeline, scaleDuration(HERO_INTRO.headlineAt));
     }
 
+    // 0.80s sub-copy fades up
     if (sub) {
       introTl.to(
         sub,
         {
           opacity: 1,
           y: 0,
-          duration: 0.9,
+          duration: scaleDuration(HERO_INTRO.subDuration),
           ease: 'expo.out',
           clearProps: 'opacity,transform',
         },
-        0.28,
+        scaleDuration(HERO_INTRO.subAt),
       );
     }
 
-    if (actions) {
+    // 0.95s both CTAs fade up, 0.08s apart
+    if (ctaEls.length > 0) {
       introTl.to(
-        actions,
+        ctaEls,
         {
           opacity: 1,
           y: 0,
-          duration: 0.9,
+          duration: scaleDuration(HERO_INTRO.ctaDuration),
+          stagger: scaleDuration(HERO_INTRO.ctaStagger),
           ease: 'expo.out',
           clearProps: 'opacity,transform',
         },
-        0.36,
+        scaleDuration(HERO_INTRO.ctaAt),
       );
     }
 
@@ -196,12 +303,27 @@ export function initHero(
         bottom,
         {
           opacity: 1,
+          duration: scaleDuration(HERO_INTRO.bottomDuration),
+          ease: 'power2.out',
+          clearProps: 'opacity',
+        },
+        scaleDuration(HERO_INTRO.bottomAt),
+      );
+    }
+
+    // Callouts fade in 0.4s after sphere intro completes, 0.1s apart
+    if (callouts.length > 0) {
+      introTl.to(
+        callouts,
+        {
+          opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: scaleDuration(HERO_INTRO.calloutsDuration),
+          stagger: scaleDuration(HERO_INTRO.calloutsStagger),
           ease: 'power2.out',
           clearProps: 'opacity,transform',
         },
-        0.45,
+        sphereDuration + scaleDuration(HERO_INTRO.calloutsPostSphereDelay),
       );
     }
   };
@@ -209,13 +331,14 @@ export function initHero(
   return {
     playIntro,
     destroy: () => {
-      marquee.destroy();
       introTl?.kill();
       hintTl?.kill();
       scrollTrigger?.kill();
-      split?.revert();
+      eyebrowFx?.destroy();
+      headlineFx?.destroy();
       unsubTap?.();
       cancelHintListener?.();
+      cleanupProximity?.();
     },
   };
 }

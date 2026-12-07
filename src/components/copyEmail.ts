@@ -1,5 +1,5 @@
 import type { SiteContent } from '../content/site';
-import { qsa, qs } from '../utils/dom';
+import { normalizeCopyText, qsa, qs } from '../utils/dom';
 
 export interface CopyEmailContext {
   content: SiteContent;
@@ -41,9 +41,19 @@ export function init(ctx: CopyEmailContext): void {
   const statusEl = qs<HTMLElement>('[data-mount="copy-status"]');
   const timers = new Map<HTMLButtonElement, number>();
   const defaults = new Map<HTMLButtonElement, string>();
+  const copyLabels = new Set([
+    normalizeCopyText(ctx.content.nav.copyEmail),
+    normalizeCopyText(ctx.content.contact.copyEmailLabel),
+  ]);
 
   buttons.forEach((btn) => {
-    defaults.set(btn, btn.textContent ?? ctx.content.nav.copyEmail);
+    const labelText = normalizeCopyText(
+      btn.textContent ?? ctx.content.nav.copyEmail,
+    );
+    defaults.set(btn, labelText);
+    if (copyLabels.has(labelText)) {
+      btn.dataset.fx = 'roll';
+    }
   });
 
   const handleClick = async (event: Event): Promise<void> => {
@@ -56,13 +66,21 @@ export function init(ctx: CopyEmailContext): void {
       window.clearTimeout(existingTimer);
     }
 
-    button.textContent = ctx.content.nav.copiedEmail;
     if (statusEl) {
       statusEl.textContent = ctx.content.nav.copiedEmail;
     }
 
+    const hasRollFx = Boolean(button.querySelector('.tm-roll'));
+    if (hasRollFx) {
+      button.dispatchEvent(new CustomEvent('saras:copied'));
+    } else {
+      button.textContent = ctx.content.nav.copiedEmail;
+    }
+
     const timer = window.setTimeout(() => {
-      button.textContent = defaults.get(button) ?? ctx.content.nav.copyEmail;
+      if (!hasRollFx && !button.querySelector('.tm-roll')) {
+        button.textContent = defaults.get(button) ?? ctx.content.nav.copyEmail;
+      }
       if (statusEl) {
         statusEl.textContent = '';
       }

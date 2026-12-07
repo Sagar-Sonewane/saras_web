@@ -7,7 +7,7 @@ import {
 } from '../components/demos/typingBrowser';
 import { createPhoneDemo } from '../components/demos/phone';
 import { createChatDemo } from '../components/demos/chat';
-import { qs, qsa } from '../utils/dom';
+import { findElByCopy, qs, qsa } from '../utils/dom';
 
 export interface ServicesContext {
   device: DeviceInfo;
@@ -18,6 +18,24 @@ let cleanupFn: (() => void) | null = null;
 
 export function init(ctx: ServicesContext): void {
   destroy();
+
+  const section = qs<HTMLElement>('#services');
+  if (section) {
+    const label = findElByCopy<HTMLElement>(
+      section,
+      '.section-label',
+      ctx.content.services.label,
+    );
+    if (label) label.dataset.fx = 'scramble';
+
+    const { before, accent, after } = ctx.content.services.headline;
+    const h2 = findElByCopy<HTMLElement>(
+      section,
+      'h2',
+      `${before}${accent}${after}`,
+    );
+    if (h2) h2.dataset.fx = 'mask';
+  }
 
   const list = qs<HTMLElement>('[data-mount="services-list"]');
   const previewHost = qs<HTMLElement>('[data-mount="services-preview"]');

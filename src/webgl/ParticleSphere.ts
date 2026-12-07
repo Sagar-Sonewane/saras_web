@@ -170,22 +170,22 @@ export class ParticleSphere {
     this.isMobile = isMobile;
 
     if (isMobile) {
-      // Mobile stack container (~42svh): sphere fills cleanly with zero left-edge clipping
+      // Mobile stack container (~38svh): slight +12% sphere scale within canvas bounds (zero layout shift)
       this.baseScale = clamp(
-        Math.min(visibleHeight * 0.4, visibleWidth * 0.36),
-        0.75,
-        1.12,
+        Math.min(visibleHeight * 0.44, visibleWidth * 0.4),
+        0.82,
+        1.24,
       );
       this.basePos.set(0, 0, 0);
       this.material.uniforms.uLeftFade.value = 0;
     } else {
-      // Sphere anchored in cols 7-12, diameter ~min(62vh, 44vw), slightly below headline centre
+      // Sphere is anchored to cols 7-12; canvas bleeds ~18% around .hero-sphere-box so dispersed points don't clip
       this.baseScale = clamp(
-        Math.min(visibleHeight * 0.31, visibleWidth * 0.22),
+        Math.min(visibleHeight, visibleWidth) * 0.305,
         0.72,
-        1.15,
+        1.18,
       );
-      this.basePos.set(visibleWidth * 0.23, -visibleHeight * 0.04, 0);
+      this.basePos.set(0, 0, 0);
       this.material.uniforms.uLeftFade.value = 1;
     }
 

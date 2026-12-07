@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>SARAS Technologies — Web, Mobile &amp; AI Studio in Nagpur</title>
+    <title>SARAS Technologies — Independent technology studio in Nagpur</title>
     <meta
       name="description"
-      content="SARAS Technologies builds websites, mobile apps and AI tools for businesses, and runs a mentorship-led internship academy. Based in Nagpur, India."
+      content="SARAS builds websites, mobile apps and AI tools for ambitious businesses, and trains the next generation of developers through a mentor-led academy in Nagpur, India."
     />
     <meta name="theme-color" content="#0E0D14" />
     <link rel="canonical" href="%VITE_SITE_URL%/" />
@@ -21,11 +21,11 @@
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta
       property="og:title"
-      content="SARAS Technologies — Web, Mobile &amp; AI Studio in Nagpur"
+      content="SARAS Technologies — Independent technology studio in Nagpur"
     />
     <meta
       property="og:description"
-      content="SARAS Technologies builds websites, mobile apps and AI tools for businesses, and runs a mentorship-led internship academy. Based in Nagpur, India."
+      content="SARAS builds websites, mobile apps and AI tools for ambitious businesses, and trains the next generation of developers through a mentor-led academy in Nagpur, India."
     />
     <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -39,11 +39,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="SARAS Technologies — Web, Mobile &amp; AI Studio in Nagpur"
+      content="SARAS Technologies — Independent technology studio in Nagpur"
     />
     <meta
       name="twitter:description"
-      content="SARAS Technologies builds websites, mobile apps and AI tools for businesses, and runs a mentorship-led internship academy. Based in Nagpur, India."
+      content="SARAS builds websites, mobile apps and AI tools for ambitious businesses, and trains the next generation of developers through a mentor-led academy in Nagpur, India."
     />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg" />
 
@@ -116,6 +116,11 @@
     </div>
 
     <header class="site-header" data-theme="ink" data-mount="site-header">
+      <div
+        class="scroll-progress"
+        data-mount="scroll-progress"
+        aria-hidden="true"
+      ></div>
       <div class="container site-nav">
         <a href="#hero" class="wordmark">
           <span data-copy="global.wordmark">SARAS</span>
@@ -133,19 +138,21 @@
               <li><a href="#process">Process</a></li>
               <li><a href="#academy">Academy</a></li>
               <li><a href="#work">Work</a></li>
-              <li><a href="#contact">Contact</a></li>
+              <li><a href="#team">Team</a></li>
             </ul>
           </nav>
 
-          <button
-            type="button"
+          <a
+            href="#contact?intent=project"
             class="btn btn--ghost btn--sm site-nav__desktop"
-            data-action="copy-email"
             data-magnetic
-            data-copy="nav.copyEmail"
+            data-mount="nav-cta"
           >
-            Copy email
-          </button>
+            Let’s talk
+            <span class="btn__arrow btn__arrow--diag" aria-hidden="true"
+              >↗</span
+            >
+          </a>
 
           <button
             type="button"
@@ -159,7 +166,6 @@
           </button>
         </div>
       </div>
-      <span class="sr-only" aria-live="polite" data-mount="copy-status"></span>
     </header>
 
     <div id="mobile-nav" class="mobile-menu" hidden data-mount="mobile-menu">
@@ -169,35 +175,32 @@
           <li><a href="#process">Process</a></li>
           <li><a href="#academy">Academy</a></li>
           <li><a href="#work">Work</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="#team">Team</a></li>
         </ul>
       </nav>
       <div>
-        <button
-          type="button"
+        <a
+          href="#contact?intent=project"
           class="btn btn--ghost"
-          data-action="copy-email"
-          data-copy="nav.copyEmail"
+          data-mount="nav-cta"
         >
-          Copy email
-        </button>
+          Let’s talk
+          <span class="btn__arrow btn__arrow--diag" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
 
     <main id="main-content">
       <!-- 0 · Hero -->
       <section id="hero" class="section section--hero" data-theme="ink">
-        <div
-          class="hero-canvas"
-          data-mount="hero-sphere"
-          aria-hidden="true"
-        ></div>
-
         <div class="container hero-stage">
           <div class="editorial-grid hero-grid">
-            <div class="hero-content col-1-7">
-              <p class="section-label hero-eyebrow" data-copy="hero.eyebrow">
-                SARAS Technologies · Nagpur, India
+            <div class="hero-content col-1-6">
+              <p class="section-label hero-eyebrow">
+                <span class="hero-eyebrow__dot" aria-hidden="true"></span>
+                <span data-copy="hero.eyebrow"
+                  >Independent technology studio</span
+                >
               </p>
               <h1 class="hero-headline" data-mount="hero-headline">
                 <span class="hero-line">We build software</span>
@@ -205,101 +208,155 @@
                 <span class="hero-line">developers who can.</span>
               </h1>
               <p class="hero-sub muted" data-copy="hero.sub">
-                A small studio for web, mobile and AI, with a mentorship academy
-                built in.
+                Thoughtfully engineered websites, mobile apps and AI for
+                ambitious businesses, and an academy that trains the developers
+                behind them.
               </p>
 
               <div class="hero-actions">
                 <a
                   class="btn btn--primary"
-                  href="#contact"
+                  href="#contact?intent=project"
                   data-magnetic
                   data-mount="hero-primary-cta"
                 >
-                  Start a project
+                  Let’s build together
                   <span class="btn__arrow" aria-hidden="true">→</span>
                 </a>
                 <a
-                  class="btn btn--ghost"
-                  href="#academy"
-                  data-magnetic
+                  class="hero-link"
+                  href="#work"
                   data-mount="hero-secondary-cta"
                 >
-                  Join the Academy
+                  See what we’re building
+                  <span class="btn__arrow btn__arrow--diag" aria-hidden="true"
+                    >↗</span
+                  >
                 </a>
               </div>
+            </div>
+
+            <div class="hero-sphere-wrap col-7-12">
+              <div class="hero-sphere-box" data-mount="hero-sphere-box">
+                <div
+                  class="hero-canvas"
+                  data-mount="hero-sphere"
+                  aria-hidden="true"
+                ></div>
+
+                <div class="hero-callouts" data-mount="hero-callouts">
+                  <a
+                    class="hero-callout hero-callout--build"
+                    href="#services"
+                    data-mount="hero-callout-build"
+                  >
+                    <span class="hero-callout__dot" aria-hidden="true"></span>
+                    <svg
+                      class="hero-callout__line"
+                      viewBox="0 0 88 28"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <polyline points="2,26 26,2 86,2" />
+                    </svg>
+                    <span class="hero-callout__label">01 / BUILD</span>
+                  </a>
+
+                  <a
+                    class="hero-callout hero-callout--grow"
+                    href="#academy"
+                    data-mount="hero-callout-grow"
+                  >
+                    <span class="hero-callout__dot" aria-hidden="true"></span>
+                    <svg
+                      class="hero-callout__line"
+                      viewBox="0 0 88 28"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <polyline points="86,2 62,26 2,26" />
+                    </svg>
+                    <span class="hero-callout__label">02 / GROW</span>
+                  </a>
+                </div>
+              </div>
+
+              <p
+                class="hero-hint"
+                data-copy="hero.cursorHint"
+                data-mount="hero-hint"
+                aria-hidden="true"
+              >
+                Move to interact
+              </p>
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="container hero-hint-wrap" aria-hidden="true">
-            <p class="hero-hint" data-copy="hero.cursorHint">
-              Move your cursor
+        <div class="hero-bottom">
+          <div class="container hero-info-bar" data-mount="hero-info-bar">
+            <p class="hero-info-bar__loc" data-mount="hero-info-location">
+              Based in Nagpur, India
+            </p>
+            <p class="hero-info-bar__status" data-mount="hero-info-status">
+              <span
+                class="hero-info-bar__dot is-available"
+                data-mount="hero-availability-dot"
+                aria-hidden="true"
+              ></span>
+              <span data-mount="hero-availability-text"
+                >Available for projects</span
+              >
+            </p>
+            <p class="hero-info-bar__scroll" data-mount="hero-info-scroll">
+              Scroll to explore ↓
             </p>
           </div>
-          <div class="hero-bottom">
-            <div class="marquee" data-mount="hero-marquee">
-              <div class="marquee__track" data-mount="hero-marquee-track">
-                <ul class="marquee__group" data-mount="hero-marquee-group">
-                  <li class="marquee__item">
-                    <span>Web</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Mobile</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>AI &amp; Automation</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>UI/UX</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Cloud</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Custom Software</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                </ul>
-                <ul
-                  class="marquee__group marquee__group--clone"
-                  aria-hidden="true"
-                  data-mount="hero-marquee-clone"
+        </div>
+      </section>
+
+      <!-- Start here · Audience split -->
+      <section
+        id="audience"
+        class="section section--audience"
+        data-theme="paper"
+        aria-labelledby="audience-heading"
+      >
+        <div class="container">
+          <p
+            id="audience-heading"
+            class="section-label"
+            data-copy="audience.label"
+          >
+            Start here
+          </p>
+          <ul class="audience-list" data-mount="audience-list">
+            <li class="audience-row">
+              <a class="audience-row__link" href="#contact?intent=project">
+                <span class="audience-row__label">For businesses</span>
+                <span class="audience-row__sentence muted"
+                  >Need a website, app or AI tool? We scope it, build it and
+                  support it.</span
                 >
-                  <li class="marquee__item">
-                    <span>Web</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Mobile</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>AI &amp; Automation</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>UI/UX</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Cloud</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                  <li class="marquee__item">
-                    <span>Custom Software</span
-                    ><span class="marquee__sep" aria-hidden="true">✦</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
+                <span class="audience-row__cta"
+                  >Start a project
+                  <span class="btn__arrow" aria-hidden="true">→</span></span
+                >
+              </a>
+            </li>
+            <li class="audience-row">
+              <a class="audience-row__link" href="#contact?intent=academy">
+                <span class="audience-row__label">For learners</span>
+                <span class="audience-row__sentence muted"
+                  >Want real project experience with a mentor beside you?</span
+                >
+                <span class="audience-row__cta"
+                  >Apply to the Academy
+                  <span class="btn__arrow" aria-hidden="true">→</span></span
+                >
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -309,7 +366,7 @@
           <div class="editorial-grid">
             <div class="col-1-6">
               <p class="section-label" data-copy="services.label">
-                01 / What we do
+                01 / What we build
               </p>
               <h2 data-mount="services-headline">
                 Three things, done <em>properly</em>.
@@ -502,13 +559,44 @@
         </div>
       </section>
 
-      <!-- 3 · Academy -->
+      <!-- 3 · Our belief -->
+      <section
+        id="belief"
+        class="section section--belief"
+        data-theme="ink"
+        aria-labelledby="belief-label"
+      >
+        <div class="container">
+          <div class="editorial-grid">
+            <div class="col-1-5">
+              <p
+                id="belief-label"
+                class="section-label"
+                data-copy="belief.label"
+              >
+                03 / Our belief
+              </p>
+            </div>
+            <div class="col-7-12 belief-content">
+              <p class="belief-statement" data-copy="belief.statement">
+                We believe good software and good developers are built the same
+                way: on real work, with honest feedback.
+              </p>
+              <p class="belief-signoff" data-copy="belief.signoff">
+                Built with purpose.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · Academy -->
       <section id="academy" class="section" data-theme="ink">
         <div class="container">
           <div class="editorial-grid academy-top">
             <div class="col-1-5">
               <p class="section-label" data-copy="academy.label">
-                03 / SARAS Academy
+                04 / SARAS Academy
               </p>
               <h2 data-mount="academy-headline">Learn by <em>shipping</em>.</h2>
               <p class="muted academy-intro" data-copy="academy.intro">
@@ -680,13 +768,42 @@
                 Note: certificates are internship-completion certificates, not
                 government-accredited qualifications.
               </p>
+            </div>
+
+            <div class="col-7-12 academy-conversion">
+              <p class="section-label" data-copy="academy.whatYouGet.heading">
+                What you get
+              </p>
+              <ul class="academy-what-list" data-mount="academy-what-you-get">
+                <li class="academy-what-item">Real projects, supervised</li>
+                <li class="academy-what-item">
+                  A dedicated mentor and weekly reviews
+                </li>
+                <li class="academy-what-item">
+                  A certificate with a QR you can verify (verification coming
+                  soon)
+                </li>
+              </ul>
+              <p
+                class="muted academy-honest-terms"
+                data-copy="academy.honestTerms"
+              >
+                Internships are structured learning. Any stipend or offer
+                depends on the programme and the project, and we say so upfront.
+              </p>
+              <p
+                class="academy-next-intake"
+                data-mount="academy-next-intake"
+                hidden
+              ></p>
               <div class="academy-cta-wrap">
                 <a
                   class="btn btn--primary"
-                  href="#contact"
+                  href="#contact?intent=academy"
                   data-magnetic
                   data-mount="academy-cta"
-                  >Express interest →</a
+                  >Apply to the Academy
+                  <span class="btn__arrow" aria-hidden="true">→</span></a
                 >
               </div>
             </div>
@@ -694,13 +811,13 @@
         </div>
       </section>
 
-      <!-- 4 · Work -->
+      <!-- 5 · Work -->
       <section id="work" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
               <p class="section-label" data-copy="work.label">
-                04 / In the lab
+                05 / In the lab
               </p>
               <h2 data-mount="work-headline">What we’re <em>making</em>.</h2>
               <p class="muted work-intro" data-copy="work.intro">
@@ -750,67 +867,99 @@
         </div>
       </section>
 
-      <!-- 5 · Team -->
+      <!-- 6 · Team -->
       <section id="team" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
             <div class="col-1-6">
-              <p class="section-label" data-copy="team.label">05 / The team</p>
+              <p class="section-label" data-copy="team.label">06 / The team</p>
               <h2 data-mount="team-headline">
                 Developers first. <em>Mentors</em> always.
               </h2>
-              <p class="muted team-intro" data-copy="team.placeholderNote">
+              <p class="muted team-intro" data-copy="team.intro">
+                Meet the minds behind SARAS. Builders by passion, mentors by
+                choice.
+              </p>
+              <p
+                class="muted team-note"
+                data-mount="team-placeholder-note"
+                data-copy="team.placeholderNote"
+              >
                 Placeholder profiles — real founder details will be added before
                 launch.
+              </p>
+              <p class="team-hint" data-mount="team-hint">
+                Hover or tap a name to meet them
               </p>
             </div>
           </div>
 
-          <ul class="row-list team-list" data-mount="team-list">
-            <li class="row-item team-row">
-              <span class="team-row__disc" aria-hidden="true">P1</span>
-              <div class="team-row__heading">
-                <h3 class="team-row__name">Founder name</h3>
-                <span class="tag team-row__badge">Placeholder</span>
+          <ul class="team-accordion" data-mount="team-list">
+            <li class="team-item" data-team-item data-member-id="founder-1">
+              <div class="team-media" data-team-media>
+                <span class="team-media__disc" aria-hidden="true">P1</span>
               </div>
-              <p class="tag team-row__role">Role (Placeholder)</p>
-              <p class="muted team-row__note">
-                One line about what they build or mentor (Placeholder).
-              </p>
-            </li>
-            <li class="row-item team-row">
-              <span class="team-row__disc" aria-hidden="true">P2</span>
-              <div class="team-row__heading">
-                <h3 class="team-row__name">Founder name</h3>
-                <span class="tag team-row__badge">Placeholder</span>
+              <button
+                type="button"
+                id="team-trigger-founder-1"
+                class="team-trigger"
+                aria-expanded="false"
+                aria-controls="team-panel-founder-1"
+              >
+                <span class="team-trigger__bar">
+                  <span class="team-collapsed-head">
+                    <span class="team-collapsed-title">
+                      <span class="team-collapsed-name">Founder name</span>
+                      <span class="tag team-badge">Placeholder</span>
+                    </span>
+                    <span class="muted team-collapsed-role"
+                      >Role (Placeholder)</span
+                    >
+                  </span>
+                  <span class="team-expanded-kicker" aria-hidden="true"
+                    >Meet the founder</span
+                  >
+                  <span class="team-trigger__arrow" aria-hidden="true">↗</span>
+                </span>
+              </button>
+              <div
+                id="team-panel-founder-1"
+                class="team-panel"
+                role="region"
+                aria-labelledby="team-trigger-founder-1"
+                hidden
+              >
+                <div class="team-expanded-head">
+                  <h3 class="team-expanded-name">
+                    Founder name <span class="tag team-badge">Placeholder</span>
+                  </h3>
+                  <p class="muted team-expanded-role">Role (Placeholder)</p>
+                </div>
+                <div class="team-details">
+                  <p class="team-line">
+                    <em
+                      >One line about what they build or mentor
+                      (Placeholder).</em
+                    >
+                  </p>
+                  <p class="muted team-bio">
+                    Founder bio will be added once confirmed before launch
+                    (Placeholder).
+                  </p>
+                </div>
               </div>
-              <p class="tag team-row__role">Role (Placeholder)</p>
-              <p class="muted team-row__note">
-                One line about what they build or mentor (Placeholder).
-              </p>
-            </li>
-            <li class="row-item team-row">
-              <span class="team-row__disc" aria-hidden="true">P3</span>
-              <div class="team-row__heading">
-                <h3 class="team-row__name">Founder name</h3>
-                <span class="tag team-row__badge">Placeholder</span>
-              </div>
-              <p class="tag team-row__role">Role (Placeholder)</p>
-              <p class="muted team-row__note">
-                One line about what they build or mentor (Placeholder).
-              </p>
             </li>
           </ul>
         </div>
       </section>
 
-      <!-- 6 · Contact -->
+      <!-- 7 · Contact -->
       <section id="contact" class="section" data-theme="ink">
         <div class="container">
           <div class="editorial-grid contact-grid">
             <div class="col-1-5">
               <p class="section-label" data-copy="contact.label">
-                06 / Get in touch
+                07 / Get in touch
               </p>
               <h2 class="contact-headline" data-mount="contact-headline">
                 Got an idea? <em>Say hi.</em>
@@ -839,6 +988,11 @@
                 >
                   Copy email
                 </button>
+                <span
+                  class="sr-only"
+                  aria-live="polite"
+                  data-mount="copy-status"
+                ></span>
               </div>
             </div>
 
@@ -966,33 +1120,141 @@
                   data-mount="form-status"
                 ></p>
               </form>
+
+              <div class="contact-next">
+                <p class="section-label" data-copy="contact.nextSteps.heading">
+                  What happens next
+                </p>
+                <ol class="contact-next__list" data-mount="contact-next-steps">
+                  <li class="contact-next__item">
+                    <span class="contact-next__num">01</span>
+                    <span class="muted">We read your message.</span>
+                  </li>
+                  <li class="contact-next__item">
+                    <span class="contact-next__num">02</span>
+                    <span class="muted"
+                      >We reply with questions or a call slot.</span
+                    >
+                  </li>
+                  <li class="contact-next__item">
+                    <span class="contact-next__num">03</span>
+                    <span class="muted"
+                      >You get a clear plan and quote, or next steps for the
+                      Academy.</span
+                    >
+                  </li>
+                </ol>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer" data-theme="ink">
+    <footer id="site-footer" class="site-footer" data-theme="ink">
       <div class="container site-footer__inner">
-        <div>
-          <p class="site-footer__tagline" data-copy="footer.tagline">
-            Engineering Ideas. Empowering Businesses.
-          </p>
-          <p>
-            <span data-copy="footer.location">Nagpur, Maharashtra</span> ·
-            <span data-copy="footer.copyright">© 2026 SARAS Technologies</span>
-            ·
-            <span data-copy="footer.madeIn"
-              >Designed &amp; coded in Nagpur</span
+        <div class="footer-top">
+          <div class="footer-top__copy">
+            <p class="section-label footer-label" data-copy="footer.label">
+              Built with purpose.
+            </p>
+            <p class="footer-descriptor">
+              <span data-copy="footer.descriptor"
+                >Independent technology studio.</span
+              >
+              <span data-copy="footer.locationLine">Nagpur, India.</span>
+            </p>
+          </div>
+          <a
+            class="footer-action"
+            href="/#contact?intent=project"
+            aria-label="Start a project"
+            data-mount="footer-action"
+          >
+            <span class="footer-action__arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <nav
+          class="footer-cols"
+          data-footer-nav-label
+          aria-label="Footer navigation"
+        >
+          <div class="footer-col">
+            <p
+              class="footer-col__heading"
+              data-copy="footer.columns.site.heading"
             >
+              EXPLORE
+            </p>
+            <ul class="footer-col__list" data-mount="footer-col-site">
+              <li><a href="/#services">Services</a></li>
+              <li><a href="/#work">Work</a></li>
+              <li><a href="/#academy">Academy</a></li>
+              <li><a href="/#team">Team</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col" data-mount="footer-social-col">
+            <p class="footer-col__heading" data-copy="footer.socialHeading">
+              CONNECT
+            </p>
+            <ul class="footer-col__list" data-mount="footer-col-social">
+              <li>
+                <a href="#" aria-disabled="true" data-placeholder="true"
+                  >LinkedIn</a
+                >
+              </li>
+              <li>
+                <a href="#" aria-disabled="true" data-placeholder="true"
+                  >GitHub</a
+                >
+              </li>
+              <li>
+                <a href="#" aria-disabled="true" data-placeholder="true"
+                  >Instagram</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="footer-col footer-col--legal">
+            <p
+              class="footer-col__heading"
+              data-copy="footer.columns.legal.heading"
+            >
+              INFORMATION
+            </p>
+            <ul class="footer-col__list" data-mount="footer-col-legal">
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="/terms.html">Terms</a></li>
+              <li><a href="/#contact">Contact</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="footer-wordmark-wrap">
+          <p class="footer-wordmark">
+            <span
+              class="footer-wordmark__text"
+              data-mount="footer-wordmark-text"
+              >SARAS</span
+            ><span class="footer-wordmark__dot" aria-hidden="true"></span>
           </p>
         </div>
-        <nav data-footer-nav-label aria-label="Legal links">
-          <ul class="site-footer__links" data-mount="footer-links">
-            <li><a href="/privacy.html">Privacy</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-          </ul>
-        </nav>
+
+        <div class="footer-bottom">
+          <p class="footer-bottom__copy" data-copy="footer.copyright">
+            © 2026 SARAS Technologies
+          </p>
+          <button
+            type="button"
+            class="footer-top-btn"
+            data-action="back-to-top"
+          >
+            Back to top <span class="btn__arrow" aria-hidden="true">↑</span>
+          </button>
+        </div>
       </div>
     </footer>
 

@@ -64,7 +64,7 @@
     Menlo, monospace;
 
   /* Fluid type scale */
-  --fs-hero: clamp(2.4rem, 4.8vw, 5rem);
+  --fs-hero: clamp(2.25rem, 4.2vw, 4.25rem);
   --fs-h2: clamp(1.95rem, 5vw, 4.5rem);
   --fs-h3: clamp(1.3rem, 2.2vw, 2rem);
   --fs-body: clamp(1rem, 1.1vw, 1.125rem);
