@@ -221,38 +221,96 @@ export function hydrateSiteContent(content: SiteContent): void {
   const infoScroll = document.querySelector('[data-mount="hero-info-scroll"]');
   if (infoScroll) infoScroll.textContent = content.hero.infoBar.scrollHint;
 
-  // Audience split (Start here)
-  const audienceList = document.querySelector('[data-mount="audience-list"]');
-  if (audienceList) {
-    audienceList.textContent = '';
-    for (const row of content.audience.rows) {
-      const li = document.createElement('li');
-      li.className = 'audience-row';
+  // Audience split (Start here — two equal side-by-side panels)
+  renderAccentHeadline(
+    document.querySelector('[data-mount="audience-headline"]'),
+    content.audience.headline,
+  );
+  const audiencePanels = document.querySelector(
+    '[data-mount="audience-panels"]',
+  );
+  if (audiencePanels) {
+    audiencePanels.textContent = '';
+    for (const panel of content.audience.panels) {
+      const col = document.createElement('div');
+      col.className = 'audience-panel';
+      col.dataset.intentPanel = panel.id;
 
-      const a = document.createElement('a');
-      a.className = 'audience-row__link';
-      a.href = row.cta.href;
-      a.dataset.intentRow = row.id;
+      const label = document.createElement('p');
+      label.className = 'audience-panel__label';
+      label.textContent = panel.label;
 
-      const label = document.createElement('span');
-      label.className = 'audience-row__label';
-      label.textContent = row.audience;
+      const heading = document.createElement('h3');
+      heading.className = 'audience-panel__title';
+      heading.textContent = panel.title;
 
-      const sentence = document.createElement('span');
-      sentence.className = 'audience-row__sentence muted';
-      sentence.textContent = row.sentence;
+      const desc = document.createElement('p');
+      desc.className = 'muted audience-panel__desc';
+      desc.textContent = panel.description;
 
-      const cta = document.createElement('span');
-      cta.className = 'audience-row__cta';
-      renderButtonLabel(cta, row.cta.label);
+      const list = document.createElement('ul');
+      list.className = 'audience-panel__bullets';
+      for (const bullet of panel.bullets) {
+        const li = document.createElement('li');
+        li.className = 'audience-panel__bullet';
 
-      a.append(label, sentence, cta);
-      li.append(a);
-      audienceList.append(li);
+        const tick = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'svg',
+        );
+        tick.setAttribute('viewBox', '0 0 16 16');
+        tick.setAttribute('width', '14');
+        tick.setAttribute('height', '14');
+        tick.setAttribute('fill', 'none');
+        tick.setAttribute('stroke', 'currentColor');
+        tick.setAttribute('stroke-width', '2');
+        tick.setAttribute('stroke-linecap', 'round');
+        tick.setAttribute('stroke-linejoin', 'round');
+        tick.setAttribute('class', 'audience-panel__tick');
+        tick.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'path',
+        );
+        path.setAttribute('d', 'M3.2 8.5 6.4 11.6 12.8 4.8');
+        tick.append(path);
+
+        const text = document.createElement('span');
+        text.textContent = bullet;
+        li.append(tick, text);
+        list.append(li);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'audience-panel__foot';
+
+      const cta = document.createElement('a');
+      cta.className =
+        panel.variant === 'primary'
+          ? 'btn btn--primary audience-panel__cta'
+          : 'btn btn--ghost audience-panel__cta';
+      cta.href = panel.cta.href;
+      cta.dataset.magnetic = '';
+      renderButtonLabel(cta, panel.cta.label);
+
+      const micro = document.createElement('p');
+      micro.className = 'muted audience-panel__micro';
+      micro.textContent = panel.micro;
+
+      foot.append(cta, micro);
+      col.append(label, heading, desc, list, foot);
+      audiencePanels.append(col);
     }
   }
+  const audienceOther = document.querySelector<HTMLAnchorElement>(
+    '[data-mount="audience-other"]',
+  );
+  if (audienceOther) {
+    audienceOther.href = content.audience.otherCta.href;
+    renderButtonLabel(audienceOther, content.audience.otherCta.label);
+  }
 
-  // Services (hover rows with live demo slot)
+  // Services (hover/focus/tap rows with semantic inner trigger + live founder projects panel)
   renderAccentHeadline(
     document.querySelector('[data-mount="services-headline"]'),
     content.services.headline,
@@ -264,9 +322,12 @@ export function hydrateSiteContent(content: SiteContent): void {
       const li = document.createElement('li');
       li.className = 'row-item service-row';
       li.dataset.service = service.id;
-      li.tabIndex = 0;
-      li.setAttribute('role', 'button');
-      li.setAttribute('aria-expanded', 'false');
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'service-row__trigger';
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-controls', `service-panel-${service.id}`);
 
       const main = document.createElement('div');
       main.className = 'service-row__main';
@@ -289,17 +350,20 @@ export function hydrateSiteContent(content: SiteContent): void {
       }
 
       main.append(title, desc, tags);
+      trigger.append(main);
 
       const demoSlot = document.createElement('div');
+      demoSlot.id = `service-panel-${service.id}`;
       demoSlot.className = 'service-row__demo';
       demoSlot.dataset.mount = 'service-demo';
+      demoSlot.hidden = true;
 
-      li.append(main, demoSlot);
+      li.append(trigger, demoSlot);
       servicesList.append(li);
     }
   }
 
-  // Process
+  // Process Explorer (5 accessible step tabs + dynamic detail panel)
   renderAccentHeadline(
     document.querySelector('[data-mount="process-headline"]'),
     content.process.headline,
@@ -308,23 +372,49 @@ export function hydrateSiteContent(content: SiteContent): void {
   if (processSteps) {
     processSteps.textContent = '';
     content.process.steps.forEach((step, idx) => {
-      const li = document.createElement('li');
-      li.className = 'process-step';
+      const item = document.createElement('div');
+      item.className =
+        idx === 0 ? 'process-step-item is-active' : 'process-step-item';
+      item.dataset.processItem = step.id;
+
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = `process-tab-${step.id}`;
+      tab.className = 'process-tab';
+      tab.dataset.processTab = step.id;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      tab.setAttribute('aria-controls', 'process-panel-desktop');
+      tab.tabIndex = idx === 0 ? 0 : -1;
 
       const num = document.createElement('span');
       num.className = 'process-step__num';
-      num.textContent = `0${idx + 1}`;
+      num.textContent = step.num;
 
-      const title = document.createElement('h3');
+      const body = document.createElement('span');
+      body.className = 'process-tab__body';
+
+      const title = document.createElement('span');
       title.className = 'process-step__title';
       title.textContent = step.title;
 
-      const desc = document.createElement('p');
+      const desc = document.createElement('span');
       desc.className = 'muted process-step__desc';
       desc.textContent = step.description;
 
-      li.append(num, title, desc);
-      processSteps.append(li);
+      body.append(title, desc);
+      tab.append(num, body);
+
+      const mobileSlot = document.createElement('div');
+      mobileSlot.id = `process-mobile-${step.id}`;
+      mobileSlot.className = 'process-mobile-panel';
+      mobileSlot.dataset.processMobilePanel = '';
+      mobileSlot.setAttribute('role', 'region');
+      mobileSlot.setAttribute('aria-labelledby', tab.id);
+      mobileSlot.hidden = true;
+
+      item.append(tab, mobileSlot);
+      processSteps.append(item);
     });
   }
 
@@ -429,14 +519,20 @@ export function hydrateSiteContent(content: SiteContent): void {
     document.querySelector('[data-mount="work-headline"]'),
     content.work.headline,
   );
+  const workCta = document.querySelector<HTMLAnchorElement>(
+    '[data-mount="work-cta"]',
+  );
+  if (workCta) {
+    workCta.href = content.work.cta.href;
+    renderButtonLabel(workCta, content.work.cta.label);
+  }
   const workList = document.querySelector('[data-mount="work-list"]');
   if (workList) {
     workList.textContent = '';
-    content.work.items.forEach((item, idx) => {
+    for (const item of content.work.items) {
       const li = document.createElement('li');
       li.className = 'row-item work-row';
-      li.dataset.variant = String(idx + 1);
-      li.tabIndex = 0;
+      li.dataset.workId = item.id;
 
       const title = document.createElement('h3');
       title.className = 'work-row__title';
@@ -456,13 +552,9 @@ export function hydrateSiteContent(content: SiteContent): void {
       status.textContent = item.status;
       meta.append(badge, status);
 
-      const preview = document.createElement('div');
-      preview.className = `work-row__preview work-row__preview--${idx + 1}`;
-      preview.setAttribute('aria-hidden', 'true');
-
-      li.append(title, desc, meta, preview);
+      li.append(title, desc, meta);
       workList.append(li);
-    });
+    }
   }
 
   // Team

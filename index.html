@@ -320,43 +320,90 @@
         id="audience"
         class="section section--audience"
         data-theme="paper"
-        aria-labelledby="audience-heading"
+        aria-labelledby="audience-headline"
       >
         <div class="container">
-          <p
-            id="audience-heading"
-            class="section-label"
-            data-copy="audience.label"
+          <p class="section-label" data-copy="audience.label">Start here</p>
+          <h2
+            id="audience-headline"
+            class="audience-headline"
+            data-mount="audience-headline"
           >
-            Start here
-          </p>
-          <ul class="audience-list" data-mount="audience-list">
-            <li class="audience-row">
-              <a class="audience-row__link" href="#contact?intent=project">
-                <span class="audience-row__label">For businesses</span>
-                <span class="audience-row__sentence muted"
-                  >Need a website, app or AI tool? We scope it, build it and
-                  support it.</span
-                >
-                <span class="audience-row__cta"
+            Two ways <em>in</em>.
+          </h2>
+          <div class="audience-panels" data-mount="audience-panels">
+            <div class="audience-panel" data-intent-panel="business">
+              <p class="audience-panel__label">For businesses</p>
+              <h3 class="audience-panel__title">Need something built?</h3>
+              <p class="muted audience-panel__desc">
+                A website, app or AI tool: scoped clearly, built carefully,
+                supported after launch.
+              </p>
+              <ul class="audience-panel__bullets">
+                <li class="audience-panel__bullet">
+                  <span>Websites and web apps</span>
+                </li>
+                <li class="audience-panel__bullet">
+                  <span>Mobile and desktop apps</span>
+                </li>
+                <li class="audience-panel__bullet">
+                  <span>AI and automation</span>
+                </li>
+              </ul>
+              <div class="audience-panel__foot">
+                <a
+                  class="btn btn--primary audience-panel__cta"
+                  href="#contact?intent=project"
                   >Start a project
-                  <span class="btn__arrow" aria-hidden="true">→</span></span
+                  <span class="btn__arrow" aria-hidden="true">→</span></a
                 >
-              </a>
-            </li>
-            <li class="audience-row">
-              <a class="audience-row__link" href="#contact?intent=academy">
-                <span class="audience-row__label">For learners</span>
-                <span class="audience-row__sentence muted"
-                  >Want real project experience with a mentor beside you?</span
-                >
-                <span class="audience-row__cta"
+                <p class="muted audience-panel__micro">
+                  Tell us what you need. We reply with questions or a call slot.
+                </p>
+              </div>
+            </div>
+            <div class="audience-panel" data-intent-panel="learners">
+              <p class="audience-panel__label">For learners</p>
+              <h3 class="audience-panel__title">
+                Want to learn on real projects?
+              </h3>
+              <p class="muted audience-panel__desc">
+                Join the SARAS Academy: a mentor, weekly reviews and supervised
+                work on real software.
+              </p>
+              <ul class="audience-panel__bullets">
+                <li class="audience-panel__bullet">
+                  <span>11 domains to choose from</span>
+                </li>
+                <li class="audience-panel__bullet">
+                  <span>Weekly code reviews</span>
+                </li>
+                <li class="audience-panel__bullet">
+                  <span>Certificate with QR verification (coming soon)</span>
+                </li>
+              </ul>
+              <div class="audience-panel__foot">
+                <a
+                  class="btn btn--ghost audience-panel__cta"
+                  href="#contact?intent=academy"
                   >Apply to the Academy
-                  <span class="btn__arrow" aria-hidden="true">→</span></span
+                  <span class="btn__arrow" aria-hidden="true">→</span></a
                 >
-              </a>
-            </li>
-          </ul>
+                <p class="muted audience-panel__micro">
+                  Structured learning. Terms are shared upfront.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="audience-footer">
+            <a
+              class="audience-other-link"
+              href="#contact?intent=other"
+              data-mount="audience-other"
+              >Not sure yet? Say hi
+              <span class="btn__arrow" aria-hidden="true">→</span></a
+            >
+          </div>
         </div>
       </section>
 
@@ -378,46 +425,81 @@
             <div class="col-1-7">
               <ul class="row-list services-list" data-mount="services-list">
                 <li class="row-item service-row" data-service="web">
-                  <div class="service-row__main">
-                    <h3 class="service-row__title">Web</h3>
-                    <p class="muted service-row__desc">
-                      Websites and web apps that load fast and turn visitors
-                      into customers.
-                    </p>
-                    <ul class="tag-list service-row__tags">
-                      <li class="tag">Business sites</li>
-                      <li class="tag">E-commerce</li>
-                      <li class="tag">Full-stack</li>
-                    </ul>
-                  </div>
+                  <button
+                    type="button"
+                    class="service-row__trigger"
+                    aria-expanded="false"
+                  >
+                    <div class="service-row__main">
+                      <h3 class="service-row__title">Web</h3>
+                      <p class="muted service-row__desc">
+                        Websites and web apps that load fast and turn visitors
+                        into customers.
+                      </p>
+                      <ul class="tag-list service-row__tags">
+                        <li class="tag">Business sites</li>
+                        <li class="tag">E-commerce</li>
+                        <li class="tag">Full-stack</li>
+                      </ul>
+                    </div>
+                  </button>
+                  <div
+                    class="service-row__demo"
+                    data-mount="service-demo"
+                    hidden
+                  ></div>
                 </li>
                 <li class="row-item service-row" data-service="mobile">
-                  <div class="service-row__main">
-                    <h3 class="service-row__title">Mobile</h3>
-                    <p class="muted service-row__desc">
-                      Android, iOS and cross-platform apps shaped around how
-                      people really use their phones.
-                    </p>
-                    <ul class="tag-list service-row__tags">
-                      <li class="tag">Android</li>
-                      <li class="tag">iOS</li>
-                      <li class="tag">Flutter</li>
-                    </ul>
-                  </div>
+                  <button
+                    type="button"
+                    class="service-row__trigger"
+                    aria-expanded="false"
+                  >
+                    <div class="service-row__main">
+                      <h3 class="service-row__title">
+                        Mobile &amp; desktop apps
+                      </h3>
+                      <p class="muted service-row__desc">
+                        Android, iOS and cross-platform apps shaped around how
+                        people really use their phones.
+                      </p>
+                      <ul class="tag-list service-row__tags">
+                        <li class="tag">Android</li>
+                        <li class="tag">iOS</li>
+                        <li class="tag">Flutter</li>
+                      </ul>
+                    </div>
+                  </button>
+                  <div
+                    class="service-row__demo"
+                    data-mount="service-demo"
+                    hidden
+                  ></div>
                 </li>
                 <li class="row-item service-row" data-service="ai">
-                  <div class="service-row__main">
-                    <h3 class="service-row__title">AI &amp; automation</h3>
-                    <p class="muted service-row__desc">
-                      Assistants and workflows that take repetitive work off
-                      your plate.
-                    </p>
-                    <ul class="tag-list service-row__tags">
-                      <li class="tag">Chatbots</li>
-                      <li class="tag">GenAI</li>
-                      <li class="tag">Workflows</li>
-                    </ul>
-                  </div>
+                  <button
+                    type="button"
+                    class="service-row__trigger"
+                    aria-expanded="false"
+                  >
+                    <div class="service-row__main">
+                      <h3 class="service-row__title">AI &amp; automation</h3>
+                      <p class="muted service-row__desc">
+                        Assistants and workflows that take repetitive work off
+                        your plate.
+                      </p>
+                      <ul class="tag-list service-row__tags">
+                        <li class="tag">Chatbots</li>
+                        <li class="tag">GenAI</li>
+                        <li class="tag">Workflows</li>
+                      </ul>
+                    </div>
+                  </button>
+                  <div
+                    class="service-row__demo"
+                    data-mount="service-demo"
+                    hidden
+                  ></div>
                 </li>
               </ul>
 
@@ -441,7 +523,7 @@
         </div>
       </section>
 
-      <!-- 2 · Process -->
+      <!-- 2 · Process Explorer -->
       <section id="process" class="section" data-theme="paper">
         <div class="container">
           <div class="editorial-grid">
@@ -462,99 +544,52 @@
                 data-mount="process-line-fill"
               ></div>
             </div>
-            <ol class="process-steps" data-mount="process-steps">
-              <li class="process-step is-active">
-                <span class="process-step__num">01</span>
-                <h3 class="process-step__title">Listen</h3>
-                <p class="muted process-step__desc">
-                  We learn your goals, budget and deadline before touching code.
-                </p>
-              </li>
-              <li class="process-step is-active">
-                <span class="process-step__num">02</span>
-                <h3 class="process-step__title">Plan</h3>
-                <p class="muted process-step__desc">
-                  Clear scope, stack, timeline and a quotation you can trust.
-                </p>
-              </li>
-              <li class="process-step is-active">
-                <span class="process-step__num">03</span>
-                <h3 class="process-step__title">Build</h3>
-                <p class="muted process-step__desc">
-                  Regular updates and code reviews, not radio silence.
-                </p>
-              </li>
-              <li class="process-step is-active">
-                <span class="process-step__num">04</span>
-                <h3 class="process-step__title">Test</h3>
-                <p class="muted process-step__desc">
-                  Function, speed, usability and security, checked before you
-                  see it.
-                </p>
-              </li>
-              <li class="process-step is-active">
-                <span class="process-step__num">05</span>
-                <h3 class="process-step__title">Ship</h3>
-                <p class="muted process-step__desc">
-                  Deployment, documentation and support after launch.
-                </p>
-              </li>
-            </ol>
-          </div>
 
-          <div class="editorial-grid process-demo-grid">
-            <aside
-              class="demo-frame col-7-12"
-              aria-labelledby="process-demo-title"
-            >
-              <div class="demo-frame__bar">
-                <span class="demo-frame__dots" aria-hidden="true"
-                  ><span></span><span></span><span></span
-                ></span>
-                <p class="demo-frame__meta" data-copy="process.demo.label">
-                  Sample project · demo data
-                </p>
-              </div>
-              <h3
-                id="process-demo-title"
-                class="process-checklist-title"
-                data-copy="process.demo.title"
+            <div class="editorial-grid process-explorer">
+              <div
+                class="col-1-5 process-tabs"
+                role="tablist"
+                aria-orientation="vertical"
+                aria-label="Work process steps"
+                data-mount="process-steps"
               >
-                Release checklist
-              </h3>
-              <ul class="checklist-list" data-mount="process-checklist">
-                <li class="checklist-item is-checked">
-                  <span class="checklist-item__label"
-                    >Discovery notes &amp; constraints signed off</span
+                <div
+                  class="process-step-item is-active"
+                  data-process-item="listen"
+                >
+                  <button
+                    type="button"
+                    id="process-tab-listen"
+                    class="process-tab"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="process-panel-desktop"
                   >
-                  <span class="checklist-item__step">01</span>
-                </li>
-                <li class="checklist-item is-checked">
-                  <span class="checklist-item__label"
-                    >Architecture, milestones &amp; quote approved</span
-                  >
-                  <span class="checklist-item__step">02</span>
-                </li>
-                <li class="checklist-item is-checked">
-                  <span class="checklist-item__label"
-                    >Weekly staging builds &amp; peer code reviews</span
-                  >
-                  <span class="checklist-item__step">03</span>
-                </li>
-                <li class="checklist-item is-checked">
-                  <span class="checklist-item__label"
-                    >Performance, accessibility &amp; security pass</span
-                  >
-                  <span class="checklist-item__step">04</span>
-                </li>
-                <li class="checklist-item is-checked">
-                  <span class="checklist-item__label"
-                    >Production deploy &amp; handover documentation</span
-                  >
-                  <span class="checklist-item__step">05</span>
-                </li>
-              </ul>
-            </aside>
+                    <span class="process-step__num">01</span>
+                    <span class="process-tab__body">
+                      <span class="process-step__title">Listen</span>
+                      <span class="muted process-step__desc"
+                        >We learn your goals, budget and deadline before
+                        touching code.</span
+                      >
+                    </span>
+                  </button>
+                  <div
+                    class="process-mobile-panel"
+                    data-process-mobile-panel
+                    hidden
+                  ></div>
+                </div>
+              </div>
+
+              <aside
+                id="process-panel-desktop"
+                class="demo-frame process-panel col-6-12"
+                role="tabpanel"
+                aria-labelledby="process-tab-listen"
+                data-mount="process-desktop-panel"
+              ></aside>
+            </div>
           </div>
         </div>
       </section>
@@ -821,46 +856,50 @@
               </p>
               <h2 data-mount="work-headline">What we’re <em>making</em>.</h2>
               <p class="muted work-intro" data-copy="work.intro">
-                Concept builds while our first client projects get underway.
+                Our first client case studies will appear here. Until then, see
+                what our founders have built.
+              </p>
+              <p class="work-cta-wrap">
+                <a
+                  class="work-intro-link"
+                  href="#services"
+                  data-mount="work-cta"
+                  >See founder projects
+                  <span class="btn__arrow" aria-hidden="true">↑</span></a
+                >
               </p>
             </div>
           </div>
 
           <ul class="row-list work-list" data-mount="work-list">
             <li class="row-item work-row">
-              <h3 class="work-row__title">Local business site</h3>
+              <h3 class="work-row__title">Client project 01 · placeholder</h3>
               <p class="muted work-row__desc">
-                Fast, mobile-first, with an enquiry flow.
+                Reserved for our first client case study.
               </p>
               <div class="work-row__meta">
-                <span class="tag">Concept</span>
-                <span class="muted work-row__status"
-                  >Case study — coming soon</span
-                >
+                <span class="tag">Placeholder</span>
+                <span class="muted work-row__status">Coming soon</span>
               </div>
             </li>
             <li class="row-item work-row">
-              <h3 class="work-row__title">Quotes dashboard</h3>
+              <h3 class="work-row__title">Client project 02 · placeholder</h3>
               <p class="muted work-row__desc">
-                Enquiries, quotations and project status in one place.
+                Reserved for our first client case study.
               </p>
               <div class="work-row__meta">
-                <span class="tag">Concept</span>
-                <span class="muted work-row__status"
-                  >Case study — coming soon</span
-                >
+                <span class="tag">Placeholder</span>
+                <span class="muted work-row__status">Coming soon</span>
               </div>
             </li>
             <li class="row-item work-row">
-              <h3 class="work-row__title">AI support assistant</h3>
+              <h3 class="work-row__title">Client project 03 · placeholder</h3>
               <p class="muted work-row__desc">
-                Answers customer questions from your own content.
+                Reserved for our first client case study.
               </p>
               <div class="work-row__meta">
-                <span class="tag">Concept</span>
-                <span class="muted work-row__status"
-                  >Case study — coming soon</span
-                >
+                <span class="tag">Placeholder</span>
+                <span class="muted work-row__status">Coming soon</span>
               </div>
             </li>
           </ul>
@@ -925,8 +964,7 @@
                   <span class="team-collapsed-meta">
                     <span class="team-collapsed-role">Founder &amp; CEO</span>
                     <span class="muted team-collapsed-intro"
-                      >Building technology, empowering talent and driving
-                      innovation.</span
+                      >Builds full-stack and real-time products.</span
                     >
                   </span>
                   <span class="team-trigger__arrow" aria-hidden="true">↗</span>
@@ -942,7 +980,7 @@
                 <h3 class="sr-only">Sagar Sonewane — Founder &amp; CEO</h3>
                 <div class="team-details">
                   <p class="team-line">
-                    <em>Driven by curiosity. Built on vision.</em>
+                    <em>Building technology with purpose.</em>
                   </p>
                 </div>
               </div>

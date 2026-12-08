@@ -35,23 +35,19 @@ export function init(ctx: WorkContext): void {
   const cleanups: Array<() => void> = [];
 
   rows.forEach((row) => {
-    const activate = (): void => {
+    const onEnter = (): void => {
       rows.forEach((r) => r.classList.toggle('is-active', r === row));
     };
-    const clear = (): void => {
+    const onLeave = (): void => {
       row.classList.remove('is-active');
     };
 
-    row.addEventListener('pointerenter', activate);
-    row.addEventListener('pointerleave', clear);
-    row.addEventListener('focusin', activate);
-    row.addEventListener('focusout', clear);
+    row.addEventListener('pointerenter', onEnter);
+    row.addEventListener('pointerleave', onLeave);
 
     cleanups.push(() => {
-      row.removeEventListener('pointerenter', activate);
-      row.removeEventListener('pointerleave', clear);
-      row.removeEventListener('focusin', activate);
-      row.removeEventListener('focusout', clear);
+      row.removeEventListener('pointerenter', onEnter);
+      row.removeEventListener('pointerleave', onLeave);
     });
   });
 

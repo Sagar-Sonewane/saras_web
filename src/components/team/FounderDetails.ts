@@ -1,7 +1,7 @@
 import type { FounderProfile } from '../../data/founders';
 import { createFounderSocials } from './FounderSocials';
 
-const MAX_DISPLAY_EXPERTISE_TAGS = 5;
+const MAX_DISPLAY_EXPERTISE_TAGS = 4;
 
 export function createFounderDetails(founder: FounderProfile): HTMLElement {
   const details = document.createElement('div');
@@ -28,10 +28,18 @@ export function createFounderDetails(founder: FounderProfile): HTMLElement {
     details.append(bioWrap);
   }
 
-  const displayExpertise = founder.expertise.slice(
-    0,
-    MAX_DISPLAY_EXPERTISE_TAGS,
-  );
+  if (founder.founderStatement.trim()) {
+    const quote = document.createElement('blockquote');
+    quote.className = 'team-statement';
+    quote.textContent = founder.founderStatement;
+    details.append(quote);
+  }
+
+  const rawExpertise =
+    founder.displayExpertise && founder.displayExpertise.length > 0
+      ? founder.displayExpertise
+      : founder.expertise;
+  const displayExpertise = rawExpertise.slice(0, MAX_DISPLAY_EXPERTISE_TAGS);
   if (displayExpertise.length > 0) {
     const tagsList = document.createElement('ul');
     tagsList.className = 'tag-list team-tags';
@@ -42,13 +50,6 @@ export function createFounderDetails(founder: FounderProfile): HTMLElement {
       tagsList.append(tagLi);
     }
     details.append(tagsList);
-  }
-
-  if (founder.founderStatement.trim()) {
-    const quote = document.createElement('blockquote');
-    quote.className = 'team-statement';
-    quote.textContent = founder.founderStatement;
-    details.append(quote);
   }
 
   const socials = createFounderSocials(founder.name, founder.socialLinks);

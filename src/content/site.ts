@@ -1,6 +1,8 @@
 import { foundersData, type FounderProfile } from '../data/founders';
+import { founderProjects, type Project } from '../data/projects';
 
 export type { FounderProfile, FounderSocialLinks } from '../data/founders';
+export type { Project, ProjectStat, ProjectLinks } from '../data/projects';
 
 export interface AccentHeadline {
   readonly before: string;
@@ -18,39 +20,57 @@ export interface ServiceItem {
   readonly title: string;
   readonly description: string;
   readonly tags: readonly string[];
-  readonly demoLabel: string;
-  readonly demoSummary: string;
+  readonly projectIds: readonly string[];
 }
 
-export interface ServicesDemoContent {
-  readonly badge: string;
-  readonly browser: {
-    readonly url: string;
-    readonly headline: string;
-    readonly lines: readonly string[];
-    readonly cta: string;
+export interface ServicesPanelContent {
+  readonly label: string;
+  readonly sublabel: string;
+  readonly builtByPrefix: string;
+  readonly statBadgeText: string;
+  readonly statAsOfPrefix: string;
+  readonly defaultLinkLabels: {
+    readonly live: string;
+    readonly store: string;
+    readonly github: string;
   };
-  readonly phone: {
-    readonly time: string;
-    readonly title: string;
-    readonly status: string;
-    readonly cards: readonly {
-      readonly label: string;
-      readonly meta: string;
-    }[];
-  };
-  readonly chat: {
-    readonly userMessage: string;
-    readonly botMessage: string;
-    readonly status: string;
-  };
+  readonly projects: readonly Project[];
 }
+
+export type ProcessIllustration =
+  | {
+      readonly kind: 'brief';
+      readonly items: readonly string[];
+      readonly badge: string;
+    }
+  | {
+      readonly kind: 'milestones';
+      readonly items: readonly string[];
+      readonly badge: string;
+    }
+  | {
+      readonly kind: 'demos';
+      readonly items: readonly string[];
+      readonly badge: string;
+    }
+  | {
+      readonly kind: 'checks';
+      readonly items: readonly string[];
+    }
+  | {
+      readonly kind: 'handover';
+      readonly items: readonly string[];
+    };
 
 export interface ProcessStep {
   readonly id: string;
+  readonly num: string;
   readonly title: string;
   readonly description: string;
-  readonly checkLabel: string;
+  readonly receive: string;
+  readonly weDo: readonly string[];
+  readonly youDo: readonly string[];
+  readonly illustration: ProcessIllustration;
 }
 
 export interface WorkItem {
@@ -69,11 +89,15 @@ export interface HeroCallout {
   readonly href: string;
 }
 
-export interface AudienceRow {
+export interface AudiencePanel {
   readonly id: 'business' | 'learners';
-  readonly audience: string;
-  readonly sentence: string;
+  readonly label: string;
+  readonly title: string;
+  readonly description: string;
+  readonly bullets: readonly string[];
   readonly cta: NavLinkItem;
+  readonly micro: string;
+  readonly variant: 'primary' | 'ghost';
 }
 
 export interface SocialLinkItem {
@@ -128,13 +152,15 @@ export interface SiteContent {
   };
   readonly audience: {
     readonly label: string;
-    readonly rows: readonly AudienceRow[];
+    readonly headline: AccentHeadline;
+    readonly panels: readonly AudiencePanel[];
+    readonly otherCta: NavLinkItem;
   };
   readonly services: {
     readonly label: string;
     readonly headline: AccentHeadline;
     readonly items: readonly ServiceItem[];
-    readonly demos: ServicesDemoContent;
+    readonly panel: ServicesPanelContent;
     readonly alsoAvailableLabel: string;
     readonly alsoAvailable: string;
   };
@@ -142,9 +168,11 @@ export interface SiteContent {
     readonly label: string;
     readonly headline: AccentHeadline;
     readonly steps: readonly ProcessStep[];
-    readonly demo: {
-      readonly label: string;
-      readonly title: string;
+    readonly explorer: {
+      readonly youReceiveLabel: string;
+      readonly weDoLabel: string;
+      readonly youDoLabel: string;
+      readonly illustrationLabel: string;
     };
   };
   readonly belief: {
@@ -199,6 +227,7 @@ export interface SiteContent {
     readonly label: string;
     readonly headline: AccentHeadline;
     readonly intro: string;
+    readonly cta: NavLinkItem;
     readonly items: readonly WorkItem[];
   };
   readonly team: {
@@ -347,24 +376,50 @@ export const siteContent: SiteContent = {
   },
   audience: {
     label: 'Start here',
-    rows: [
+    headline: {
+      before: 'Two ways ',
+      accent: 'in',
+      after: '.',
+    },
+    panels: [
       {
         id: 'business',
-        audience: 'For businesses',
-        sentence:
-          'Need a website, app or AI tool? We scope it, build it and support it.',
+        label: 'For businesses',
+        title: 'Need something built?',
+        description:
+          'A website, app or AI tool: scoped clearly, built carefully, supported after launch.',
+        bullets: [
+          'Websites and web apps',
+          'Mobile and desktop apps',
+          'AI and automation',
+        ],
         cta: { label: 'Start a project →', href: '#contact?intent=project' },
+        micro: 'Tell us what you need. We reply with questions or a call slot.',
+        variant: 'primary',
       },
       {
         id: 'learners',
-        audience: 'For learners',
-        sentence: 'Want real project experience with a mentor beside you?',
+        label: 'For learners',
+        title: 'Want to learn on real projects?',
+        description:
+          'Join the SARAS Academy: a mentor, weekly reviews and supervised work on real software.',
+        bullets: [
+          '11 domains to choose from',
+          'Weekly code reviews',
+          'Certificate with QR verification (coming soon)',
+        ],
         cta: {
           label: 'Apply to the Academy →',
           href: '#contact?intent=academy',
         },
+        micro: 'Structured learning. Terms are shared upfront.',
+        variant: 'ghost',
       },
     ],
+    otherCta: {
+      label: 'Not sure yet? Say hi →',
+      href: '#contact?intent=other',
+    },
   },
   services: {
     label: '01 / What we build',
@@ -380,17 +435,15 @@ export const siteContent: SiteContent = {
         description:
           'Websites and web apps that load fast and turn visitors into customers.',
         tags: ['Business sites', 'E-commerce', 'Full-stack'],
-        demoLabel: 'Sample · Typing browser',
-        demoSummary: 'Preview frame for responsive web builds.',
+        projectIds: ['practice-portal', 'studysync'],
       },
       {
         id: 'mobile',
-        title: 'Mobile',
+        title: 'Mobile & desktop apps',
         description:
           'Android, iOS and cross-platform apps shaped around how people really use their phones.',
         tags: ['Android', 'iOS', 'Flutter'],
-        demoLabel: 'Sample · Phone screen',
-        demoSummary: 'Preview frame for mobile app flows.',
+        projectIds: ['localshare'],
       },
       {
         id: 'ai',
@@ -398,37 +451,21 @@ export const siteContent: SiteContent = {
         description:
           'Assistants and workflows that take repetitive work off your plate.',
         tags: ['Chatbots', 'GenAI', 'Workflows'],
-        demoLabel: 'Sample · Chat bubbles',
-        demoSummary: 'Preview frame for workflow assistants.',
+        projectIds: ['transcribe-studio'],
       },
     ],
-    demos: {
-      badge: 'Sample',
-      browser: {
-        url: 'studio.local / launch',
-        headline: 'Fast pages that convert.',
-        lines: [
-          '01 · Semantic markup',
-          '02 · Sub-second load',
-          '03 · Clear enquiry path',
-        ],
-        cta: 'Book a call →',
+    panel: {
+      label: 'Built by our founders',
+      sublabel: 'Founder projects, not client work.',
+      builtByPrefix: 'Built by',
+      statBadgeText: '1,000+ downloads · Microsoft Store',
+      statAsOfPrefix: 'as of',
+      defaultLinkLabels: {
+        live: 'Live ↗',
+        store: 'Microsoft Store ↗',
+        github: 'GitHub ↗',
       },
-      phone: {
-        time: '09:41',
-        title: 'Field Orders',
-        status: 'Synced · offline ready',
-        cards: [
-          { label: 'New quote request', meta: 'Nagpur · 2m ago' },
-          { label: 'Build #14 ready', meta: 'Android · iOS' },
-        ],
-      },
-      chat: {
-        userMessage: 'Can you summarise today’s enquiry queue?',
-        botMessage:
-          '3 new enquiries tagged: 2 web builds, 1 automation workflow. Draft replies queued for review.',
-        status: 'Grounded on your docs',
-      },
+      projects: founderProjects,
     },
     alsoAvailableLabel: 'Also available',
     alsoAvailable:
@@ -441,45 +478,103 @@ export const siteContent: SiteContent = {
       accent: 'launch',
       after: '.',
     },
+    explorer: {
+      youReceiveLabel: 'You receive',
+      weDoLabel: 'We do',
+      youDoLabel: 'You do',
+      illustrationLabel: 'Illustration · sample data',
+    },
     steps: [
       {
         id: 'listen',
+        num: '01',
         title: 'Listen',
         description:
           'We learn your goals, budget and deadline before touching code.',
-        checkLabel: 'Discovery notes & constraints signed off',
+        receive: 'A one-page brief we both sign off.',
+        weDo: [
+          'Ask about goals, users, budget and deadline.',
+          'Spot risks early.',
+        ],
+        youDo: [
+          'Share goals and examples you like.',
+          'Send any existing material.',
+        ],
+        illustration: {
+          kind: 'brief',
+          items: ['Goal', 'Users', 'Budget', 'Deadline', 'Risks'],
+          badge: 'Signed off',
+        },
       },
       {
         id: 'plan',
+        num: '02',
         title: 'Plan',
         description:
           'Clear scope, stack, timeline and a quotation you can trust.',
-        checkLabel: 'Architecture, milestones & quote approved',
+        receive: 'Scope, stack, milestones and a clear quotation.',
+        weDo: ['Split the work into milestones.', 'Choose the right tech.'],
+        youDo: ['Review the scope.', 'Approve the quote.'],
+        illustration: {
+          kind: 'milestones',
+          items: ['M1', 'M2', 'M3', 'M4'],
+          badge: 'Quote approved',
+        },
       },
       {
         id: 'build',
+        num: '03',
         title: 'Build',
         description: 'Regular updates and code reviews, not radio silence.',
-        checkLabel: 'Weekly staging builds & peer code reviews',
+        receive: 'Working builds to try, not just status reports.',
+        weDo: ['Build in small slices.', "Review each other's code."],
+        youDo: ['Try each demo.', 'Give feedback.'],
+        illustration: {
+          kind: 'demos',
+          items: ['Demo 1', 'Demo 2', 'Demo 3'],
+          badge: 'Feedback logged',
+        },
       },
       {
         id: 'test',
+        num: '04',
         title: 'Test',
         description:
           'Function, speed, usability and security, checked before you see it.',
-        checkLabel: 'Performance, accessibility & security pass',
+        receive: 'A test summary before launch.',
+        weDo: ['Test on real devices.', 'Fix issues before you see it.'],
+        youDo: ['Do a final acceptance check.'],
+        illustration: {
+          kind: 'checks',
+          items: [
+            'Function',
+            'Speed',
+            'Usability',
+            'Security',
+            'Accessibility',
+          ],
+        },
       },
       {
         id: 'ship',
+        num: '05',
         title: 'Ship',
         description: 'Deployment, documentation and support after launch.',
-        checkLabel: 'Production deploy & handover documentation',
+        receive: 'The live product, documentation and a handover.',
+        weDo: ['Deploy and document.', 'Walk your team through it.'],
+        youDo: ['Sign off.', 'Tell us what comes next.'],
+        illustration: {
+          kind: 'handover',
+          items: [
+            'Live product',
+            'Source code',
+            'Documentation',
+            'Walkthrough',
+            'Support options',
+          ],
+        },
       },
     ],
-    demo: {
-      label: 'Sample project · demo data',
-      title: 'Release checklist',
-    },
   },
   belief: {
     label: '03 / Our belief',
@@ -590,28 +685,33 @@ export const siteContent: SiteContent = {
       accent: 'making',
       after: '.',
     },
-    intro: 'Concept builds while our first client projects get underway.',
+    intro:
+      'Our first client case studies will appear here. Until then, see what our founders have built.',
+    cta: {
+      label: 'See founder projects ↑',
+      href: '#services',
+    },
     items: [
       {
-        id: 'local-business-site',
-        title: 'Local business site',
-        description: 'Fast, mobile-first, with an enquiry flow.',
-        badge: 'Concept',
-        status: 'Case study — coming soon',
+        id: 'client-project-01',
+        title: 'Client project 01 · placeholder',
+        description: 'Reserved for our first client case study.',
+        badge: 'Placeholder',
+        status: 'Coming soon',
       },
       {
-        id: 'quotes-dashboard',
-        title: 'Quotes dashboard',
-        description: 'Enquiries, quotations and project status in one place.',
-        badge: 'Concept',
-        status: 'Case study — coming soon',
+        id: 'client-project-02',
+        title: 'Client project 02 · placeholder',
+        description: 'Reserved for our first client case study.',
+        badge: 'Placeholder',
+        status: 'Coming soon',
       },
       {
-        id: 'ai-support-assistant',
-        title: 'AI support assistant',
-        description: 'Answers customer questions from your own content.',
-        badge: 'Concept',
-        status: 'Case study — coming soon',
+        id: 'client-project-03',
+        title: 'Client project 03 · placeholder',
+        description: 'Reserved for our first client case study.',
+        badge: 'Placeholder',
+        status: 'Coming soon',
       },
     ],
   },

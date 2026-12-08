@@ -51,8 +51,31 @@ export function initHero(
   const ctaEls = actions ? qsa<HTMLElement>('a, button', actions) : [];
   const bottom = qs<HTMLElement>('.hero-bottom', heroRoot);
   const sphereEl = qs<HTMLElement>('[data-mount="hero-sphere"]', heroRoot);
+  const calloutsWrap = qs<HTMLElement>(
+    '[data-mount="hero-callouts"]',
+    heroRoot,
+  );
   const callouts = qsa<HTMLAnchorElement>('.hero-callout', heroRoot);
   const hint = qs<HTMLElement>('[data-mount="hero-hint"]', heroRoot);
+
+  const syncCalloutsDispersion = (progress: number): void => {
+    const fade = 1 - Math.min(1, Math.max(0, progress * 1.15));
+    const isHidden = fade <= 0.02;
+    if (calloutsWrap) {
+      calloutsWrap.style.opacity = String(fade);
+      calloutsWrap.style.visibility = isHidden ? 'hidden' : 'visible';
+    }
+    for (const c of callouts) {
+      c.style.pointerEvents = isHidden ? 'none' : '';
+      if (isHidden) {
+        c.tabIndex = -1;
+        c.setAttribute('aria-hidden', 'true');
+      } else {
+        c.removeAttribute('tabindex');
+        c.removeAttribute('aria-hidden');
+      }
+    }
+  };
 
   if (eyebrowText) eyebrowText.dataset.fx = 'scramble';
   if (headline) headline.dataset.fx = 'mask';
@@ -146,8 +169,20 @@ export function initHero(
       scrub: true,
       onUpdate: (self) => {
         scene.setScrollDispersion(self.progress);
+        syncCalloutsDispersion(self.progress);
       },
     });
+    syncCalloutsDispersion(scrollTrigger.progress);
+  } else if (hero && device.reducedMotion) {
+    scrollTrigger = ScrollTrigger.create({
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        syncCalloutsDispersion(self.progress > 0.85 ? 1 : 0);
+      },
+    });
+    syncCalloutsDispersion(scrollTrigger.progress > 0.85 ? 1 : 0);
   }
 
   const dismissHint = (): void => {

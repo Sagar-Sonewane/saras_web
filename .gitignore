@@ -61,3 +61,6 @@ raw-assets/
 *.bak
 *.orig
 verify-*.mjs
+chrome-profile*/
+.playwright-mcp/
+vite.config.*.timestamp-*

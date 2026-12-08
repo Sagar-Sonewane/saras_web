@@ -17,6 +17,7 @@ export interface FounderProfile {
   readonly shortBio: string;
   readonly headline: string;
   readonly bio: readonly string[];
+  readonly displayExpertise?: readonly string[];
   readonly expertise: readonly string[];
   readonly technologies: readonly string[];
   readonly professionalHighlights: readonly string[];
@@ -40,12 +41,16 @@ export const foundersData: readonly FounderProfile[] = [
     location: 'Nagpur, Maharashtra, India',
     image: '/images/founders/sagar-sonewane.webp',
     initials: 'SS',
-    shortBio: 'Building technology, empowering talent and driving innovation.',
-    headline: 'Driven by curiosity. Built on vision.',
+    shortBio: 'Builds full-stack and real-time products.',
+    headline: 'Building technology with purpose.',
     bio: [
-      'Sagar Sonewane is the Founder & CEO of SARAS Technologies, a software developer and entrepreneur driven by a passion for technology, innovation and meaningful problem-solving.',
-      'With hands-on experience in full-stack development, real-time applications and artificial intelligence, he combines technical expertise with a forward-thinking approach to product development. His journey includes developing diverse software solutions, leading an award-winning hackathon team and pursuing academic research in AI agent security.',
-      'Through SARAS Technologies, his vision is to help businesses embrace digital transformation while empowering aspiring developers through practical learning, mentorship and real-world engineering experiences.',
+      'Sagar founded SARAS to build software businesses can rely on, and to give new developers real work to learn from. He builds full-stack and real-time products, led a four-person team to first place among 50 teams at a 24-hour hackathon, and is writing a research paper on AI-agent security.',
+    ],
+    displayExpertise: [
+      'Full-stack engineering',
+      'Real-time apps',
+      'AI agent security',
+      'Product development',
     ],
     expertise: [
       'Technology Leadership',

@@ -1,12 +1,10 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { SiteContent } from '../content/site';
+import type { Project, SiteContent } from '../content/site';
 import type { DeviceInfo } from '../core/device';
 import {
-  createTypingBrowserDemo,
-  type DemoInstance,
-} from '../components/demos/typingBrowser';
-import { createPhoneDemo } from '../components/demos/phone';
-import { createChatDemo } from '../components/demos/chat';
+  createProjectPanel,
+  type ProjectPanelController,
+} from '../components/founderProjects';
 import { findElByCopy, qs, qsa } from '../utils/dom';
 
 export interface ServicesContext {
@@ -41,50 +39,49 @@ export function init(ctx: ServicesContext): void {
   const previewHost = qs<HTMLElement>('[data-mount="services-preview"]');
   if (!list) return;
 
+  const projectById = new Map<string, Project>(
+    ctx.content.services.panel.projects.map((p) => [p.id, p]),
+  );
+
+  const projectsForService = (id: string): Project[] => {
+    const item = ctx.content.services.items.find((s) => s.id === id);
+    if (!item) return [];
+    return item.projectIds
+      .map((pid) => projectById.get(pid))
+      .filter((p): p is Project => Boolean(p));
+  };
+
   const rows = qsa<HTMLLIElement>('.service-row', list);
-  const desktopDemos = new Map<string, DemoInstance>();
-  const mobileDemos = new Map<string, DemoInstance>();
+  const desktopPanel = createProjectPanel(
+    ctx.content.services.panel,
+    ctx.device.reducedMotion,
+    true,
+  );
+  const inlinePanels = new Map<string, ProjectPanelController>();
   const cleanups: Array<() => void> = [];
 
-  const createDemoFor = (id: string): DemoInstance | null => {
-    const { demos: copy } = ctx.content.services;
-    if (id === 'web') {
-      return createTypingBrowserDemo(
-        copy.browser,
-        copy.badge,
-        ctx.device.reducedMotion,
-      );
-    }
-    if (id === 'mobile') {
-      return createPhoneDemo(copy.phone, copy.badge, ctx.device.reducedMotion);
-    }
-    if (id === 'ai') {
-      return createChatDemo(copy.chat, copy.badge, ctx.device.reducedMotion);
-    }
-    return null;
-  };
+  if (previewHost) {
+    previewHost.textContent = '';
+    previewHost.append(desktopPanel.element);
+  }
 
   let activeDesktopId = '';
   let openMobileId: string | null = null;
 
   const isMobileAccordion = (): boolean => window.innerWidth <= 1024;
 
-  const showDesktopPreview = (id: string, playAnim: boolean): void => {
+  const showDesktopPreview = (id: string, animate: boolean): void => {
     rows.forEach((r) => {
       const match = r.dataset.service === id;
       r.classList.toggle('is-active', match);
     });
 
-    if (!previewHost || activeDesktopId === id) return;
-    const demo = desktopDemos.get(id);
-    if (!demo) return;
+    if (activeDesktopId === id) return;
+    const listForRow = projectsForService(id);
+    if (listForRow.length === 0) return;
 
     activeDesktopId = id;
-    previewHost.textContent = '';
-    previewHost.append(demo.element);
-    if (playAnim) {
-      demo.play();
-    }
+    desktopPanel.setProjects(listForRow, animate);
   };
 
   const toggleMobileAccordion = (id: string): void => {
@@ -95,29 +92,34 @@ export function init(ctx: ServicesContext): void {
       const match = r.dataset.service === nextId;
       r.classList.toggle('is-open', match);
       r.classList.toggle('is-active', match);
-      r.setAttribute('aria-expanded', String(match));
+      const trigger = qs<HTMLButtonElement>('.service-row__trigger', r);
+      const slot = qs<HTMLElement>('[data-mount="service-demo"]', r);
+      trigger?.setAttribute('aria-expanded', String(match));
+      if (slot) slot.hidden = !match;
     });
 
     if (nextId) {
-      mobileDemos.get(nextId)?.play();
+      inlinePanels.get(nextId)?.setProjects(projectsForService(nextId), true);
     }
     ScrollTrigger.refresh();
   };
 
   rows.forEach((row) => {
     const id = row.dataset.service ?? '';
-    const desktopDemo = createDemoFor(id);
-    const mobileDemo = createDemoFor(id);
+    const trigger = qs<HTMLButtonElement>('.service-row__trigger', row);
+    const slot = qs<HTMLElement>('[data-mount="service-demo"]', row);
 
-    if (desktopDemo) {
-      desktopDemos.set(id, desktopDemo);
-    }
-
-    const accordionSlot = qs<HTMLElement>('[data-mount="service-demo"]', row);
-    if (mobileDemo && accordionSlot) {
-      accordionSlot.textContent = '';
-      accordionSlot.append(mobileDemo.element);
-      mobileDemos.set(id, mobileDemo);
+    if (slot) {
+      const inlineCtrl = createProjectPanel(
+        ctx.content.services.panel,
+        ctx.device.reducedMotion,
+        false,
+      );
+      inlineCtrl.setProjects(projectsForService(id), false);
+      slot.textContent = '';
+      slot.hidden = true;
+      slot.append(inlineCtrl.element);
+      inlinePanels.set(id, inlineCtrl);
     }
 
     const onEnter = (): void => {
@@ -126,13 +128,13 @@ export function init(ctx: ServicesContext): void {
       }
     };
 
-    const onFocus = (): void => {
+    const onFocusIn = (): void => {
       if (!isMobileAccordion()) {
         showDesktopPreview(id, true);
       }
     };
 
-    const onClick = (): void => {
+    const onClickTrigger = (): void => {
       if (isMobileAccordion()) {
         toggleMobileAccordion(id);
       } else {
@@ -140,42 +142,35 @@ export function init(ctx: ServicesContext): void {
       }
     };
 
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        if (isMobileAccordion()) {
-          toggleMobileAccordion(id);
-        } else {
-          showDesktopPreview(id, true);
-        }
-      }
-    };
-
     row.addEventListener('pointerenter', onEnter);
-    row.addEventListener('focusin', onFocus);
-    row.addEventListener('click', onClick);
-    row.addEventListener('keydown', onKeyDown);
+    trigger?.addEventListener('focus', onFocusIn);
+    trigger?.addEventListener('click', onClickTrigger);
 
     cleanups.push(() => {
       row.removeEventListener('pointerenter', onEnter);
-      row.removeEventListener('focusin', onFocus);
-      row.removeEventListener('click', onClick);
-      row.removeEventListener('keydown', onKeyDown);
+      trigger?.removeEventListener('focus', onFocusIn);
+      trigger?.removeEventListener('click', onClickTrigger);
     });
   });
 
-  // Populate default desktop preview without playing animation until interaction/enter
-  const firstId = rows[0]?.dataset.service ?? '';
-  if (firstId) {
+  if (rows.length > 0 && !isMobileAccordion()) {
+    const firstId = rows[0]?.dataset.service ?? 'web';
     showDesktopPreview(firstId, false);
   }
 
+  const onResize = (): void => {
+    if (!isMobileAccordion() && !activeDesktopId && rows.length > 0) {
+      showDesktopPreview(rows[0]?.dataset.service ?? 'web', false);
+    }
+  };
+  window.addEventListener('resize', onResize, { passive: true });
+  cleanups.push(() => window.removeEventListener('resize', onResize));
+
   cleanupFn = () => {
     cleanups.forEach((fn) => fn());
-    desktopDemos.forEach((d) => d.destroy());
-    mobileDemos.forEach((d) => d.destroy());
-    desktopDemos.clear();
-    mobileDemos.clear();
+    desktopPanel.destroy();
+    inlinePanels.forEach((ctrl) => ctrl.destroy());
+    inlinePanels.clear();
   };
 }
 

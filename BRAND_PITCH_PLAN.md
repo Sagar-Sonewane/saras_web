@@ -38,11 +38,11 @@ Apply on top of the current build, after OPTIMIZATION_PASS.md and the text-effec
 |---|---|---|---|
 | Cover | Hero | Say who we are in one breath, give both audiences a door | — |
 | Audience | Two ways in (new) | Route clients and learners in one glance | Start here |
-| Solution | What we build | Three services, each with a small live demo | 01 / What we build |
-| Method | How we work | Remove fear: a clear, visible process | 02 / How we work |
+| Solution | What we build | Three service rows backed by real founder projects (`src/data/projects.ts`) | 01 / What we build |
+| Method | How we work | Remove fear: interactive 5-step Process Explorer | 02 / How we work |
 | Belief | Our belief (new) | The idea that connects services and Academy | 03 / Our belief |
 | Second pillar | SARAS Academy | Convince and convert trainees | 04 / SARAS Academy |
-| Proof (in progress) | In the lab | Honest concept builds | 05 / In the lab |
+| Proof (in progress) | In the lab | Reserved client case-study placeholders | 05 / In the lab |
 | People | The team | Faces and credibility | 06 / The team |
 | Ask | Get in touch | One form, two tracks | 07 / Get in touch |
 | Sign-off | Footer | Brand mic-drop | — |
@@ -87,10 +87,10 @@ Rhythm for every section: label → headline → one-line intro → content → 
 - Mobile (<= 860px): stack (sphere block first, per OPTIMIZATION_PASS.md); hide callouts; info bar becomes two lines: location + availability; hide "Scroll to explore".
 
 ### 4.2 Audience split ("Start here")
-- Two full-width rows, hairline between, no cards. Left: audience label (mono) + one sentence. Right: CTA link.
-  - **For businesses** — "Need a website, app or AI tool? We scope it, build it and support it." → **Start a project →**
-  - **For learners** — "Want real project experience with a mentor beside you?" → **Apply to the Academy →**
-- Hover: row tints, arrow nudges 4px. Clicking sets the contact intent (see 4.7).
+- Section label `"Start here"` + `H2` `"Two ways *in*."` (`mask` rise), followed by two equal side-by-side panels (`>= 900px`, stacked on mobile) separated by a `1px` vertical hairline, zero boxed cards or shadows:
+  - **Left (`FOR BUSINESSES`)**: *"Need something built?"*, copy, 3 vermilion-tick bullets (`Websites and web apps`, `Mobile and desktop apps`, `AI and automation`), primary pill **"Start a project →"** (`#contact?intent=project`), micro-text *"Tell us what you need. We reply with questions or a call slot."*
+  - **Right (`FOR LEARNERS`)**: *"Want to learn on real projects?"*, copy, 3 vermilion-tick bullets (`11 domains to choose from`, `Weekly code reviews`, `Certificate with QR verification (coming soon)`), ghost pill **"Apply to the Academy →"** (`#contact?intent=academy`), micro-text *"Structured learning. Terms are shared upfront."*
+- Below panels: centred link **"Not sure yet? Say hi →"** (`#contact?intent=other`). Hover applies soft `--paper-2` (`--card`) inside panel bounds + `4px` arrow nudge. Clicking routes with the matching intent (see 4.7).
 
 ### 4.3 Our belief
 - One big sentence using the scroll-reveal text effect: "We believe good software and good developers are built the same way: on real work, with honest feedback."
@@ -105,10 +105,10 @@ Add under the existing paragraph, demo, domains and flow:
 - Optional `academy.nextIntake` in `site.ts`; render a mono line "Next intake: …" only if the value exists. Never show a made-up date.
 
 ### 4.5 Team editorial directory (shared-element)
-- Data in `src/data/founders.ts` (`FounderProfile` schema: `id`, `name`, `role`, `department`, `location`, `shortBio`, `headline`, `bio[]`, `expertise[]`, `technologies[]`, `highlights[]`, `founderStatement`, `image`, `imageAlt`, `initials`, `socialLinks{linkedin, github, portfolio, email}`, `displayOrder`, `featured`, `badge?`) consumed by `src/content/site.ts`. Rendered via `src/components/team/` (`FounderPortrait`, `FounderSocials`, `FounderDetails`, `FounderRow`, `TeamSection`).
-- Collapsed row: vertical padding `clamp(20px, 2.2vw, 32px)` top/bottom, avatar 64px circle (`border-radius: 32px`, `grayscale(100%)` on real photos, neutral initials disc fallback), shared `.team-name`, role, one-line short bio, arrow `↗` (rotates 300ms to `↘` when open), matching horizontal padding across states.
-- Expanded desktop: vertical padding `clamp(28px, 3vw, 44px)` top/bottom, full-color 4:5 portrait (`280 × 350 px` desktop, `240 × 300 px` tablet `<= 1024px`, `12 px` radius, `500ms cubic-bezier(0.22, 1, 0.36, 1)` grayscale→color) + `FOUNDER / 0N` mono caption left, editorial bio column right (uppercase accent role, shared `.team-name`, italic serif personal headline, bio paragraphs, up to 5 expertise tags, statement blockquote, and circular social icons). Mobile (`<= 860px`): portrait stacked on top (`4/5`, `max-width: 340px`), content below.
-- **Animation:** one `.team-media` wrapper and one `.team-name` span per row morph continuously via GSAP `Flip` (`scale: false`, `nested: true`, `props: 'borderRadius,fontSize'`, `650ms` open / `550ms` reverse, `cubic-bezier(0.22, 1, 0.36, 1)`), followed by a `180ms`-delayed `450ms` upward bio reveal (`12px`) with `50ms` tag stagger. Interruptible (kill running Flip and retarget).
+- Data in `src/data/founders.ts` (`FounderProfile` schema: `id`, `name`, `role`, `department`, `location`, `shortBio`, `headline`, `bio[]`, `displayExpertise?[]`, `expertise[]`, `technologies[]`, `professionalHighlights[]`, `founderStatement`, `image`, `initials`, `socialLinks{linkedin, github, portfolio, email}`, `displayOrder`, `featured`, `badge?`) consumed by `src/content/site.ts`. Rendered via `src/components/team/` (`FounderPortrait`, `FounderSocials`, `FounderDetails`, `FounderRow`, `TeamSection`).
+- Collapsed row: vertical padding `clamp(20px, 2.2vw, 32px)` top/bottom, avatar 64px circle (`border-radius: 32px`, `grayscale(1)` on real photos, neutral initials disc fallback), shared `.team-name`, role, one-line short bio, arrow `↗` (rotates 300ms to `↘` when open), matching horizontal padding across states.
+- Expanded desktop (`>= 1024px`, 12-column grid): vertical padding `clamp(28px, 3vw, 44px)` top/bottom; **columns 1–4** hold full-color 4:5 portrait (`300 × 375 px`, `272 × 340 px` at `1024–1159px`, `14 px` radius, `grayscale(1) → none` over `650ms cubic-bezier(0.22, 1, 0.36, 1)`) + `FOUNDER / 0N` mono caption below; **columns 5–9** hold designation kicker, shared `.team-name`, italic serif personal headline, single-paragraph bio (`58ch`, `line-height: 1.6`), up to 4 curated expertise tags, and `44 px` circular social icons; **columns 10–12** hold top-right arrow aligned with designation label and italic serif pull-quote (`clamp(1.25rem, 1.8vw, 1.6rem)`, vermilion rule) top-aligned with the name. **Tablet (`720–1023px`)**: `220 × 275 px` portrait left, pull-quote drops below the bio. **Mobile (`<= 719px`)**: portrait (`4/5`, `max-width: 320px`) on top, followed by text, pull-quote, tags, and `44 px` social icons.
+- **Animation:** one `.team-media` wrapper and one `.team-name` span per row morph continuously via GSAP `Flip` (`scale: false`, `nested: true`, `props: 'borderRadius,fontSize'`, `650ms` open / `550ms` reverse, `cubic-bezier(0.22, 1, 0.36, 1)`), followed by a `180ms`-delayed `10px` upward bio, pull-quote, tag, and social icon entrance (`50ms` stagger). Interruptible (kill running Flip and retarget).
 - **Initial state & interaction:** All rows start collapsed on load on every viewport size, with a muted mono hint (`"Hover or tap a name to meet them"` / `"Tap a name to meet them"`) fading out after first interaction. One open at a time.
 - **Desktop (`pointer: fine`) hover + click:** hover opens a row after `120ms` hover-intent (reacting only to real pointer movement > 2px and ignored while Flip is running), click pins it open, leaving the list closes a hover-opened row after `180ms`; while pinned by click, hover switches are ignored until clicked closed. Touch devices tap to toggle; keyboard `Enter`/`Space` toggle and pin (focus alone never opens).
 - Accessibility: each row header is a `<button aria-expanded aria-controls>`; focus ring visible; reduced motion = instant swap with no transitions/delays. Portraits live at `public/images/founders/*.webp` (4:5 portrait WebP) with neutral initials disc fallback.

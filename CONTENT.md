@@ -25,25 +25,32 @@ SARAS · Services · Process · Academy · Work · Team · [`Let’s talk ↗` �
 
 ## Start here · Audience split
 - Label: `Start here`
-- Row 1 (`#contact?intent=project`): **For businesses** — Need a website, app or AI tool? We scope it, build it and support it. · `Start a project →`
-- Row 2 (`#contact?intent=academy`): **For learners** — Want real project experience with a mentor beside you? · `Apply to the Academy →`
+- H2: **Two ways *in*.**
+- Left panel (`#contact?intent=project`): `FOR BUSINESSES` · **Need something built?** · `A website, app or AI tool: scoped clearly, built carefully, supported after launch.` · `Websites and web apps` / `Mobile and desktop apps` / `AI and automation` · `Start a project →` · `Tell us what you need. We reply with questions or a call slot.`
+- Right panel (`#contact?intent=academy`): `FOR LEARNERS` · **Want to learn on real projects?** · `Join the SARAS Academy: a mentor, weekly reviews and supervised work on real software.` · `11 domains to choose from` / `Weekly code reviews` / `Certificate with QR verification (coming soon)` · `Apply to the Academy →` · `Structured learning. Terms are shared upfront.`
+- Centred link (`#contact?intent=other`): `Not sure yet? Say hi →`
 
 ## 1 · Services — `01 / What we build`
 H2: **Three things, done *properly*.**
-1. **Web** — Websites and web apps that load fast and turn visitors into customers. Tags: Business sites · E-commerce · Full-stack. Demo: typing browser.
-2. **Mobile** — Android, iOS and cross-platform apps shaped around how people really use their phones. Tags: Android · iOS · Flutter. Demo: phone screen.
-3. **AI & automation** — Assistants and workflows that take repetitive work off your plate. Tags: Chatbots · GenAI · Workflows. Demo: chat bubbles.
+1. **Web** — Websites and web apps that load fast and turn visitors into customers. Tags: Business sites · E-commerce · Full-stack. Panel tabs (`src/data/projects.ts`):
+   - `Verbal ability practice portal` (`Built by Sagar Sonewane`, note: *"Independent student project, not affiliated with Capgemini."*, facts: `65 reading sentences` · `22 listening clips` · `14 writing passages`, Live + GitHub links).
+   - `StudySync` (`Built by Sagar Sonewane`, React · Node.js · WebSocket · Yjs · LiveKit · Supabase, Live + GitHub links).
+2. **Mobile & desktop apps** — Android, iOS and cross-platform apps shaped around how people really use their phones. Tags: Android · iOS · Flutter. Panel (`src/data/projects.ts`):
+   - `LocalShare` (`Built by Ayush Sonewane, co-founder`, verified badge: `1,000+ downloads · Microsoft Store` `as of Dec 2026`, `Available for Android, Windows and macOS`, `Website ↗` + `Microsoft Store ↗` links).
+3. **AI & automation** — Assistants and workflows that take repetitive work off your plate. Tags: Chatbots · GenAI · Workflows. Panel (`src/data/projects.ts`):
+   - `Transcribe Studio` (`Built by Sagar Sonewane`, Python · Faster-Whisper · PyTorch · Gradio, GitHub link).
 
 Also available: UI/UX design, cloud deployment, backend and API work, custom business software, ongoing maintenance.
 
 ## 2 · Process — `02 / How we work`
 H2: **From first call to *launch*.**
-- **Listen** — We learn your goals, budget and deadline before touching code.
-- **Plan** — Clear scope, stack, timeline and a quotation you can trust.
-- **Build** — Regular updates and code reviews, not radio silence.
-- **Test** — Function, speed, usability and security, checked before you see it.
-- **Ship** — Deployment, documentation and support after launch.
-Demo: release checklist (checks tick on scroll). Label: `Sample project · demo data`.
+Interactive 5-step Process Explorer (`src/components/processExplorer.ts`):
+- **01 Listen** — *We learn your goals, budget and deadline before touching code.* · Receives: `A one-page brief we both sign off.`
+- **02 Plan** — *Clear scope, stack, timeline and a quotation you can trust.* · Receives: `Scope, stack, milestones and a clear quotation.`
+- **03 Build** — *Regular updates and code reviews, not radio silence.* · Receives: `Working builds to try, not just status reports.`
+- **04 Test** — *Function, speed, usability and security, checked before you see it.* · Receives: `A test summary before launch.`
+- **05 Ship** — *Deployment, documentation and support after launch.* · Receives: `The live product, documentation and a handover.`
+Each panel pairs `YOU RECEIVE`, `WE DO`, and `YOU DO` with an HTML/CSS `"Illustration · sample data"` preview.
 
 ## 3 · Our belief — `03 / Our belief`
 Statement: We believe good software and good developers are built the same way: on real work, with honest feedback.
@@ -67,17 +74,17 @@ Demo: mentor code-review comment on a small diff (sample code, labelled `Sample`
 
 ## 5 · Work — `05 / In the lab`
 H2: **What we’re *making*.**
-Intro: Concept builds while our first client projects get underway.
-Rows (all labelled `Concept`, "Case study — coming soon"):
-1. Local business site — fast, mobile-first, with an enquiry flow.
-2. Quotes dashboard — enquiries, quotations and project status in one place.
-3. AI support assistant — answers customer questions from your own content.
+Intro: Our first client case studies will appear here. Until then, see what our founders have built. · Link: `See founder projects ↑` (`#services`)
+Rows (3 slots in `src/content/site.ts`, labelled `Placeholder`, status `Coming soon`):
+1. `Client project 01 · placeholder` — Reserved for our first client case study.
+2. `Client project 02 · placeholder` — Reserved for our first client case study.
+3. `Client project 03 · placeholder` — Reserved for our first client case study.
 
 ## 6 · Team — `06 / The team`
 H2: **Developers first. *Mentors* always.**
 Intro: Meet the minds behind SARAS. United by curiosity, driven by purpose, and committed to building technology that matters.
 Directory (`src/data/founders.ts`, all rows start collapsed with `Hover or tap a name to meet them` / `Tap a name to meet them` hint):
-- **Sagar Sonewane** — `Founder & CEO` · Short intro: `Building technology, empowering talent and driving innovation.` · Personal headline: *Driven by curiosity. Built on vision.* · Real bio, selected expertise tags, statement (`"Great software doesn't happen by accident—and neither do great developers."`), WebP portrait (`public/images/founders/sagar-sonewane.webp`), and verified links (`linkedin`, `github`, `portfolio`, `email`).
+- **Sagar Sonewane** — `Founder & CEO` · Short intro: `Builds full-stack and real-time products.` · Personal headline: *Building technology with purpose.* · Concise single-paragraph bio, 4 curated expertise tags (`Full-stack engineering`, `Real-time apps`, `AI agent security`, `Product development`; full `expertise`, `technologies`, and `professionalHighlights` kept in `src/data/founders.ts`), pull-quote statement (`“Great technology isn’t just about writing better code. It’s about solving meaningful problems and creating opportunities for others to grow.”`), WebP portrait (`public/images/founders/sagar-sonewane.webp`), and verified links (`linkedin`, `github`, `portfolio`, `email`).
 - **Founders 2 & 3 (`Placeholder`)** — retained cleanly as labelled placeholders (`P2`, `P3`) until owner confirms co-founder profiles and portraits.
 
 ## 7 · Contact — `07 / Get in touch`

@@ -248,13 +248,13 @@ export function mountTeamSection(ctx: TeamSectionContext): void {
         );
       }
 
-      const bioBlocks = [nextHeadline, nextBioGroup, nextStatement].filter(
+      const contentBlocks = [nextHeadline, nextBioGroup, nextStatement].filter(
         (el): el is HTMLElement => el !== null,
       );
-      if (bioBlocks.length > 0) {
-        gsap.set(bioBlocks, { opacity: 0, y: 12 });
+      if (contentBlocks.length > 0) {
+        gsap.set(contentBlocks, { opacity: 0, y: 10 });
         textTl.to(
-          bioBlocks,
+          contentBlocks,
           {
             opacity: 1,
             y: 0,
@@ -274,12 +274,12 @@ export function mountTeamSection(ctx: TeamSectionContext): void {
           {
             opacity: 1,
             y: 0,
-            duration: 0.38,
+            duration: 0.4,
             stagger: 0.05,
             ease: cubicBezierEditorial,
             clearProps: 'opacity,transform',
           },
-          0.26,
+          0.28,
         );
       }
 
@@ -290,12 +290,12 @@ export function mountTeamSection(ctx: TeamSectionContext): void {
           {
             opacity: 1,
             y: 0,
-            duration: 0.36,
-            stagger: 0.04,
+            duration: 0.38,
+            stagger: 0.05,
             ease: cubicBezierEditorial,
             clearProps: 'opacity,transform',
           },
-          0.32,
+          0.36,
         );
       }
     }
