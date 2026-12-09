@@ -45,7 +45,7 @@ function buildMediaBlock(project: Project): HTMLElement {
     const img = document.createElement('img');
     img.className = 'project-media__img';
     img.src = project.image;
-    img.alt = project.title;
+    img.alt = project.imageAlt ?? project.title;
     img.width = 1200;
     img.height = 750;
     img.loading = 'lazy';
@@ -129,7 +129,7 @@ function buildProjectBody(
 
     const badge = document.createElement('span');
     badge.className = 'tag project-stat__badge';
-    badge.textContent = copy.statBadgeText;
+    badge.textContent = project.stat.text || copy.statBadgeText;
 
     const asOf = document.createElement('span');
     asOf.className = 'muted project-stat__asof';

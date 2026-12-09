@@ -2,6 +2,7 @@ export interface FounderSocialLinks {
   readonly github?: string;
   readonly linkedin?: string;
   readonly portfolio?: string;
+  readonly website?: string;
   readonly email?: string;
 }
 
@@ -12,6 +13,7 @@ export interface FounderProfile {
   readonly department: string;
   readonly location: string;
   readonly image: string;
+  readonly imagePosition?: string;
   readonly initials: string;
   readonly badge?: string;
   readonly shortBio: string;
@@ -21,7 +23,7 @@ export interface FounderProfile {
   readonly expertise: readonly string[];
   readonly technologies: readonly string[];
   readonly professionalHighlights: readonly string[];
-  readonly founderStatement: string;
+  readonly founderStatement?: string;
   readonly socialLinks: FounderSocialLinks;
   readonly displayOrder: number;
   readonly featured: boolean;
@@ -30,7 +32,7 @@ export interface FounderProfile {
 /**
  * Centralized founder directory data.
  * To add another co-founder, append an entry with unique `id`, `displayOrder`,
- * and optional optimized WebP photograph under `public/images/founders/<id>.webp`.
+ * optional `imagePosition` (CSS object-position), and 4:5 WebP portrait under `public/images/founders/<id>.webp`.
  */
 export const foundersData: readonly FounderProfile[] = [
   {
@@ -40,6 +42,7 @@ export const foundersData: readonly FounderProfile[] = [
     department: 'Leadership & Technology',
     location: 'Nagpur, Maharashtra, India',
     image: '/images/founders/sagar-sonewane.webp',
+    imagePosition: '50% 18%',
     initials: 'SS',
     shortBio: 'Builds full-stack and real-time products.',
     headline: 'Building technology with purpose.',
@@ -90,24 +93,51 @@ export const foundersData: readonly FounderProfile[] = [
     featured: true,
   },
   {
-    id: 'founder-2',
-    name: 'Founder name',
-    role: 'Role (Placeholder)',
-    department: 'Placeholder',
+    id: 'ayush-sonewane',
+    name: 'Ayush Sonewane',
+    role: 'Co-founder',
+    department: 'Engineering',
     location: 'Nagpur, Maharashtra, India',
-    image: '',
-    initials: 'P2',
-    badge: 'Placeholder',
-    shortBio: 'One line about what they build or mentor (Placeholder).',
-    headline: 'Headline pending confirmation.',
+    image: '/images/founders/ayush-sonewane.webp',
+    imagePosition: '50% 20%',
+    initials: 'AS',
+    shortBio: 'Builds cross-platform apps with Flutter.',
+    headline: 'Building apps that just work.',
     bio: [
-      'Founder bio will be added once confirmed before launch (Placeholder).',
+      'Ayush builds cross-platform software. He created LocalShare, an offline file-sharing app for Android, Windows and macOS with 1,000+ downloads on the Microsoft Store, working in Flutter, Dart and TCP networking. He is an MCA student in Nagpur, and at SARAS he builds mobile and desktop apps.',
     ],
-    expertise: ['Engineering · Placeholder', 'Mentorship · Placeholder'],
-    technologies: [],
-    professionalHighlights: [],
-    founderStatement: '',
-    socialLinks: {},
+    expertise: [
+      'Flutter & Dart',
+      'Cross-platform apps',
+      'Networking',
+      'Microsoft Store publishing',
+    ],
+    technologies: [
+      'Flutter',
+      'Dart',
+      'Java',
+      'Python',
+      'C#',
+      'JavaScript',
+      'PHP',
+      'MySQL',
+      'Firebase',
+      'Supabase',
+      'Docker',
+    ],
+    professionalHighlights: [
+      'Built and published LocalShare, a cross-platform file-sharing app (Mar 2026 to present).',
+      'Top 10 among 90 teams in a college-level hackathon.',
+      'Built HigherUp, a startup networking and career platform (PHP, MySQL).',
+    ],
+    // TODO: one sentence in Ayush's own words
+    founderStatement: undefined,
+    socialLinks: {
+      linkedin: 'https://linkedin.com/in/ayush-sonewane',
+      github: 'https://github.com/AyushSonewane',
+      website: 'https://ayush-sonewane-portfolio.vercel.app',
+      // TODO: company email, with his consent
+    },
     displayOrder: 2,
     featured: false,
   },

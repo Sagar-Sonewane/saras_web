@@ -9,10 +9,16 @@ export function createFounderRow(
 ): HTMLLIElement {
   const triggerId = `team-trigger-${founder.id}`;
   const panelId = `team-panel-${founder.id}`;
-  const ordinal = String(index + 1).padStart(2, '0');
+  const orderNumber = Number.isFinite(founder.displayOrder)
+    ? founder.displayOrder
+    : index + 1;
+  const ordinal = String(orderNumber).padStart(2, '0');
+  const hasStatement = Boolean(founder.founderStatement?.trim());
 
   const li = document.createElement('li');
-  li.className = 'team-item';
+  li.className = hasStatement
+    ? 'team-item'
+    : 'team-item team-item--no-statement';
   li.dataset.teamItem = '';
   li.dataset.memberId = founder.id;
 

@@ -28,9 +28,9 @@ export interface Project {
   readonly links: ProjectLinks;
   readonly linkLabels?: ProjectLinkLabels;
   readonly image?: string;
+  readonly imageAlt?: string;
   /**
-   * Set to true once the corresponding WebP file is placed under public/images/projects/.
-   * While false/missing, the UI renders a neutral 16:10 initials block without requesting a 404 image.
+   * Set to true when the WebP asset is present under public/images/projects/.
    */
   readonly imageAvailable?: boolean;
   readonly note?: string;
@@ -39,7 +39,7 @@ export interface Project {
 
 /**
  * Verified founder projects showcased in "01 / What we build".
- * Screenshots belong at public/images/projects/<id>.webp (1200x750, 16:10, < 150 KB).
+ * Screenshots live at public/images/projects/<id>.webp (1200x750, 16:10, < 150 KB).
  */
 export const founderProjects: readonly Project[] = [
   {
@@ -60,7 +60,9 @@ export const founderProjects: readonly Project[] = [
       github: 'https://github.com/Sagar-Sonewane/capgemini-practice-portal',
     },
     image: '/images/projects/practice-portal.webp',
-    imageAvailable: false,
+    imageAlt:
+      'Verbal ability practice portal showing Reading, Listening and Writing assessment modules',
+    imageAvailable: true,
     note: 'Independent student project, not affiliated with Capgemini.',
   },
   {
@@ -76,7 +78,9 @@ export const founderProjects: readonly Project[] = [
       github: 'https://github.com/Sagar-Sonewane/studyboard',
     },
     image: '/images/projects/studysync.webp',
-    imageAvailable: false,
+    imageAlt:
+      'StudySync landing screen showing live voice chat and shared whiteboard room preview',
+    imageAvailable: true,
   },
   {
     id: 'localshare',
@@ -96,7 +100,9 @@ export const founderProjects: readonly Project[] = [
       store: 'Microsoft Store ↗',
     },
     image: '/images/projects/localshare.webp',
-    imageAvailable: false,
+    imageAlt:
+      'LocalShare hero screen highlighting offline Wi-Fi file sharing across Android, Windows and macOS',
+    imageAvailable: true,
     // Confirmed by the owner on 2026-12-08. Update the number and asOf date when re-checked (quarterly).
     stat: {
       text: '1,000+ downloads on the Microsoft Store',
@@ -117,6 +123,8 @@ export const founderProjects: readonly Project[] = [
       github: 'https://github.com/Sagar-Sonewane/transcribe_studio',
     },
     image: '/images/projects/transcribe-studio.webp',
-    imageAvailable: false,
+    imageAlt:
+      'Audio Transcriber Studio Gradio workbench displaying paired clip and transcript dataset output',
+    imageAvailable: true,
   },
 ];

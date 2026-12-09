@@ -92,10 +92,11 @@ export function createFounderSocials(
       external: true,
     });
   }
-  if (links.portfolio?.trim()) {
+  const websiteHref = (links.website ?? links.portfolio)?.trim();
+  if (websiteHref) {
     entries.push({
       kind: 'portfolio',
-      href: links.portfolio.trim(),
+      href: websiteHref,
       label: `${name} portfolio website`,
       external: true,
     });

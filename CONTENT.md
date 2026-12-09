@@ -36,7 +36,7 @@ H2: **Three things, done *properly*.**
    - `Verbal ability practice portal` (`Built by Sagar Sonewane`, note: *"Independent student project, not affiliated with Capgemini."*, facts: `65 reading sentences` · `22 listening clips` · `14 writing passages`, Live + GitHub links).
    - `StudySync` (`Built by Sagar Sonewane`, React · Node.js · WebSocket · Yjs · LiveKit · Supabase, Live + GitHub links).
 2. **Mobile & desktop apps** — Android, iOS and cross-platform apps shaped around how people really use their phones. Tags: Android · iOS · Flutter. Panel (`src/data/projects.ts`):
-   - `LocalShare` (`Built by Ayush Sonewane, co-founder`, verified badge: `1,000+ downloads · Microsoft Store` `as of Dec 2026`, `Available for Android, Windows and macOS`, `Website ↗` + `Microsoft Store ↗` links).
+   - `LocalShare` (`Built by Ayush Sonewane, co-founder`, verified badge: `1,000+ downloads on the Microsoft Store` `as of Dec 2026`, `Available for Android, Windows and macOS`, `Website ↗` + `Microsoft Store ↗` links).
 3. **AI & automation** — Assistants and workflows that take repetitive work off your plate. Tags: Chatbots · GenAI · Workflows. Panel (`src/data/projects.ts`):
    - `Transcribe Studio` (`Built by Sagar Sonewane`, Python · Faster-Whisper · PyTorch · Gradio, GitHub link).
 
@@ -85,7 +85,8 @@ H2: **Developers first. *Mentors* always.**
 Intro: Meet the minds behind SARAS. United by curiosity, driven by purpose, and committed to building technology that matters.
 Directory (`src/data/founders.ts`, all rows start collapsed with `Hover or tap a name to meet them` / `Tap a name to meet them` hint):
 - **Sagar Sonewane** — `Founder & CEO` · Short intro: `Builds full-stack and real-time products.` · Personal headline: *Building technology with purpose.* · Concise single-paragraph bio, 4 curated expertise tags (`Full-stack engineering`, `Real-time apps`, `AI agent security`, `Product development`; full `expertise`, `technologies`, and `professionalHighlights` kept in `src/data/founders.ts`), pull-quote statement (`“Great technology isn’t just about writing better code. It’s about solving meaningful problems and creating opportunities for others to grow.”`), WebP portrait (`public/images/founders/sagar-sonewane.webp`), and verified links (`linkedin`, `github`, `portfolio`, `email`).
-- **Founders 2 & 3 (`Placeholder`)** — retained cleanly as labelled placeholders (`P2`, `P3`) until owner confirms co-founder profiles and portraits.
+- **Ayush Sonewane** — `Co-founder` (`Engineering`) · Short intro: `Builds cross-platform apps with Flutter.` · Personal headline: *Building apps that just work.* · Single-paragraph bio, 4 expertise tags (`Flutter & Dart`, `Cross-platform apps`, `Networking`, `Microsoft Store publishing`; full `technologies` & `professionalHighlights` kept in `src/data/founders.ts`), no pull-quote yet (text spans columns 5–12 cleanly; TODO: own words), WebP portrait (`public/images/founders/ayush-sonewane.webp`), and verified links (`linkedin`, `github`, `website`; TODO: company email).
+- **Founder 3 (`Placeholder`)** — retained cleanly as a labelled placeholder (`P3`) until the owner confirms whether there is a third co-founder.
 
 ## 7 · Contact — `07 / Get in touch`
 H2: **Got an idea? *Say hi.***

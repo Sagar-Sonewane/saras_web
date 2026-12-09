@@ -28,10 +28,10 @@ export function createFounderDetails(founder: FounderProfile): HTMLElement {
     details.append(bioWrap);
   }
 
-  if (founder.founderStatement.trim()) {
+  if (founder.founderStatement?.trim()) {
     const quote = document.createElement('blockquote');
     quote.className = 'team-statement';
-    quote.textContent = founder.founderStatement;
+    quote.textContent = founder.founderStatement.trim();
     details.append(quote);
   }
 

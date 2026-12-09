@@ -17,12 +17,12 @@ Built with vanilla TypeScript, Vite, Three.js, GSAP (`ScrollTrigger`, `SplitText
 - **Editorial Pitch Flow**:
   - **0 · Hero**: SVG stroke preloader, 3-line headline framing, primary & secondary CTAs (`Let’s build together →`, `See what we’re building ↗`), cursor hint, stacked mobile layout (`<= 860px`), and 3-column bottom info bar driven by `site.availability`.
   - **Start here · Audience split**: Label `START HERE`, mask headline (`Two ways *in*.`), and two equal side-by-side panels (`>= 900px`, stacked `< 900px`) separated by a `1px` vertical hairline (`FOR BUSINESSES` → `#contact?intent=project`, `FOR LEARNERS` → `#contact?intent=academy`), with vermilion ticks, pills, subtle `--paper-2` hover tint, and a centred `"Not sure yet? Say hi →"` link (`#contact?intent=other`).
-  - **01 / What we build**: Interactive service rows (`Web`, `Mobile & desktop apps`, `AI & automation`) with inner `<button>` focus triggers (`outline-offset: -2px`) driving a fixed-height (`675px`) sticky founder-project showcase ([`src/data/projects.ts`](src/data/projects.ts), [`src/components/founderProjects.ts`](src/components/founderProjects.ts): *Verbal ability practice portal*, *StudySync*, *LocalShare* with verified `1,000+ downloads · Microsoft Store` stat, *Transcribe Studio*) with `16:10` screenshots or neutral initials fallback, tabs, verified links, and inline mobile accordions (`<= 1024px`).
+  - **01 / What we build**: Interactive service rows (`Web`, `Mobile & desktop apps`, `AI & automation`) with inner `<button>` focus triggers (`outline-offset: -2px`) driving a fixed-height (`675px`) sticky founder-project showcase ([`src/data/projects.ts`](src/data/projects.ts), [`src/components/founderProjects.ts`](src/components/founderProjects.ts): *Verbal ability practice portal*, *StudySync*, *LocalShare* with verified `1,000+ downloads on the Microsoft Store` badge, *Transcribe Studio*) with `16:10` WebP screenshots (plus neutral initials fallback), tabs, verified links, and inline mobile accordions (`<= 1024px`).
   - **02 / How we work**: Accessible 5-step Process Explorer ([`src/components/processExplorer.ts`](src/components/processExplorer.ts)) pairing a `role="tablist"` (`01 Listen`–`05 Ship`, arrow-key & fine-pointer hover support) and `scaleX` `500ms` progress rail with a fixed-height (`540px`) `role="tabpanel"` detailing `YOU RECEIVE`, `WE DO`, `YOU DO`, and pure HTML/CSS `"Illustration · sample data"` views (mobile accordion `<= 900px`).
   - **03 / Our belief**: Ink-theme manifesto statement with one-shot timed word reveal and mono vermilion `"Built with purpose."` sign-off.
   - **04 / SARAS Academy**: Timed intro reveal, mentor code-review typewriter diff (`Sample`), 11 domain tags (with odometer on `"11"`), 10-step programme flow, tilting completion certificate card, `"What you get"` list, honest-terms statement, optional `nextIntake`, and `"Apply to the Academy →"` CTA.
   - **05 / In the lab**: Placeholder client case-study slots (`Client project 01–03 · placeholder`, `Coming soon`) with `"See founder projects ↑"` anchor to `#services`.
-  - **06 / The team**: Modular 12-column editorial founder directory ([`src/data/founders.ts`](src/data/founders.ts), [`src/components/team/`](src/components/team/TeamSection.ts), [`src/sections/team.ts`](src/sections/team.ts)) with continuous GSAP `Flip` shared-element photo (`64px` `grayscale(1)` circle → `300×375px` `4:5` `filter: none` color portrait at `14px` radius, `scale: false`, automatic initials fallback) and name transitions, `120ms` hover intent + click-pin toggle, top-aligned italic serif pull-quote (columns `10–12`), `180ms`-delayed `10px` upward bio/quote/tag/icon (`44px`) reveal (`50ms` stagger), keyboard (`Enter`/`Space`) support, responsive tablet/mobile stacking, live Founder 1 profile (`Sagar Sonewane` + verified links), and labelled `Placeholder` slots 2–3 until confirmed.
+  - **06 / The team**: Modular 12-column editorial founder directory ([`src/data/founders.ts`](src/data/founders.ts), [`src/components/team/`](src/components/team/TeamSection.ts), [`src/sections/team.ts`](src/sections/team.ts)) with continuous GSAP `Flip` shared-element photo (`64px` `grayscale(1)` circle → `300×375px` `4:5` `filter: none` color portrait at `14px` radius, `scale: false`, per-founder `imagePosition`, automatic initials fallback) and name transitions, `120ms` hover intent + click-pin toggle, optional right-column italic serif pull-quote (widening smoothly to columns `5–12` when omitted), `180ms`-delayed `10px` upward bio/quote/tag/icon (`44px`) reveal (`50ms` stagger), keyboard (`Enter`/`Space`) support, responsive tablet/mobile stacking, live founder profiles (`Sagar Sonewane` and `Ayush Sonewane` with verified links), and one labelled `Placeholder` slot (`founder-3`) until confirmed.
   - **07 / Get in touch**: URL hash intent routing (`#contact?intent=project|academy|other`) syncing sub-line copy and accessible custom listbox dropdown ([`src/components/dropdown.ts`](src/components/dropdown.ts)) with dark native `<select>` fallback on `pointer: coarse`, `"What happens next"` steps, honeypot field, and hidden placeholder email.
   - **Footer**: Ink sheet (`32px` top radius), `"Built with purpose."` label, muted `1.1rem` descriptor, top-right `↗` CTA (`/#contact?intent=project`), `EXPLORE` / `CONNECT` / `INFORMATION` columns with root-relative links (shared across legal pages) and disabled social placeholders (`scripts/check-placeholders.mjs`), container-query-fitted `SARAS` + `--vermilion` dot wordmark, and `BACK TO TOP ↑`.
 
@@ -64,7 +64,9 @@ saras-site/
 │  ├─ og.jpg                   # 1200×630 Open Graph image
 │  ├─ robots.txt
 │  ├─ sitemap.xml
-│  └─ images/founders/         # Founder portrait WebP assets (e.g. sagar-sonewane.webp)
+│  └─ images/
+│     ├─ founders/             # Founder portrait WebP assets (4:5, 800×1000)
+│     └─ projects/             # Founder project screenshots (16:10, 1200×750 WebP)
 └─ src/
    ├─ main.ts                  # Boot sequence, dynamic WebGL import, cleanup
    ├─ legal.ts                 # Shared styles, fonts & non-animated footer handlers for legal pages
@@ -104,13 +106,14 @@ saras-site/
 
 ### Adding or Updating Founders
 
-1. Add a 4:5 portrait WebP file (e.g. `800×1000` WebP) under `public/images/founders/<id>.webp` (`image: '/images/founders/<id>.webp'`). Leave `image: ''` until a real photograph exists so the neutral initials disc (`initials`) renders automatically without broken icons.
+1. Add an EXIF-stripped 4:5 portrait WebP (`800×1000`, `< 120 KB`) under `public/images/founders/<id>.webp` and set `image: '/images/founders/<id>.webp'`. Optionally set `imagePosition` (CSS `object-position`, e.g. `'50% 20%'`) to keep the face centred consistently across collapsed circles and expanded portraits. Leave `image: ''` until a real photograph exists so the neutral initials disc (`initials`) renders automatically.
 2. Add or update an entry in [`src/data/founders.ts`](src/data/founders.ts) implementing `FounderProfile`:
-   - Set `id`, `displayOrder` (sorted ascending automatically), `featured`, `name`, `role`, `department`, `location`, `initials`.
-   - Set `shortBio` (one concise line shown in the collapsed row), `headline` (short italic serif line), `bio` (concise editorial paragraph array), `founderStatement` (italic pull-quote shown in columns `10–12` on desktop or below bio on tablet/mobile).
+   - Set `id`, `displayOrder` (sorted ascending; drives the `FOUNDER / 0N` caption automatically), `featured`, `name`, `role`, `department`, `location`, `initials`.
+   - Set `shortBio` (one concise line shown in the collapsed row), `headline` (short italic serif line), `bio` (concise editorial paragraph array).
+   - `founderStatement` is optional: when set, it renders as a pull-quote in columns `10–12` (below the bio on tablet/mobile); when omitted or `undefined`, no empty right column renders and the text column spans columns `5–12` (`max-width: 58ch`).
    - Provide up to 4 curated strings in `displayExpertise` for the expanded view (if omitted, the first 4 items of `expertise` render automatically) while keeping full `expertise`, `technologies`, and `professionalHighlights` arrays in `src/data/founders.ts`.
-   - Provide verified `socialLinks` (`linkedin`, `github`, `portfolio`, `email`). External links automatically receive `target="_blank" rel="noopener noreferrer"` and descriptive `aria-label`s; omit unconfirmed entries rather than linking placeholders.
-   - Until a co-founder is confirmed, keep `badge: 'Placeholder'` on unconfirmed rows.
+   - Provide verified `socialLinks` (`linkedin`, `github`, `website` or `portfolio`, `email`). Icons render only for populated keys; external links automatically receive `target="_blank" rel="noopener noreferrer"` and accessible `aria-label`s. Omit unconfirmed entries rather than linking placeholders.
+   - Until confirmed, keep `badge: 'Placeholder'` on placeholder rows.
 
 ---
 

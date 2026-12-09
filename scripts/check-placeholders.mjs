@@ -81,7 +81,7 @@ for (const match of projectsSource.matchAll(projIdImageRegex)) {
   }
 }
 
-// 5. Placeholder founders in src/data/founders.ts
+// 5. Placeholder or incomplete founders in src/data/founders.ts
 const founderRegex =
   /id:\s*'([^']+)'[\s\S]*?name:\s*'([^']+)'[\s\S]*?(?=displayOrder:)/g;
 for (const match of foundersSource.matchAll(founderRegex)) {
@@ -90,11 +90,26 @@ for (const match of foundersSource.matchAll(founderRegex)) {
   const hasEmptyImage = /image:\s*''/.test(block);
   if (hasPlaceholderBadge || hasEmptyImage) {
     items.push({
-      what: `Placeholder founder profile "${name}" (${id})`,
+      what: `Third/placeholder founder profile "${name}" (${id})`,
       where: `src/data/founders.ts (entry "${id}")`,
       needed:
-        'Confirmed co-founder name, role, bio, expertise, verified links, and 800x1000 WebP photo',
+        'Confirm whether a third co-founder is joining; supply name, role, bio, expertise, verified links, and 800x1000 WebP photo',
     });
+  } else {
+    if (/founderStatement:\s*undefined/.test(block)) {
+      items.push({
+        what: `${name}'s founder statement is unset`,
+        where: `src/data/founders.ts (entry "${id}".founderStatement)`,
+        needed: `One sentence in ${name.split(' ')[0]}'s own words`,
+      });
+    }
+    if (!/\bemail:\s*['"][^'"]+['"]/.test(block)) {
+      items.push({
+        what: `${name}'s company email is omitted`,
+        where: `src/data/founders.ts (entry "${id}".socialLinks.email)`,
+        needed: `Official SARAS company email for ${name}, added with his consent`,
+      });
+    }
   }
 }
 

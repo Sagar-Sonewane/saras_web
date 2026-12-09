@@ -458,7 +458,7 @@ export const siteContent: SiteContent = {
       label: 'Built by our founders',
       sublabel: 'Founder projects, not client work.',
       builtByPrefix: 'Built by',
-      statBadgeText: '1,000+ downloads · Microsoft Store',
+      statBadgeText: '1,000+ downloads on the Microsoft Store',
       statAsOfPrefix: 'as of',
       defaultLinkLabels: {
         live: 'Live ↗',

@@ -23,7 +23,10 @@ export function createFounderPortrait(founder: FounderProfile): HTMLElement {
     const img = document.createElement('img');
     img.className = 'team-media__img';
     img.src = founder.image.trim();
-    img.alt = `${founder.name}, ${founder.role} at SARAS Technologies`;
+    img.alt = founder.name;
+    if (founder.imagePosition?.trim()) {
+      img.style.objectPosition = founder.imagePosition.trim();
+    }
     img.width = 800;
     img.height = 1000;
     img.loading = 'lazy';
